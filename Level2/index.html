@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little AI Commander · Level 2 (Chồi) · Lớp 3–5</title>
+<style>
+  :root{--navy:#173049;--teal:#1FA38C;--gold:#FFC53D;--cream:#FBFBF4;--green:#3DBE5A;--blue:#4FA3E0;--ink:#22303F;--muted:#5a6b7a;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Baloo 2','Segoe UI',sans-serif;background:radial-gradient(circle at 18% 0,#23506b 0,var(--navy) 55%);color:var(--ink);min-height:100vh;padding:24px 16px 40px;}
+  .wrap{max-width:1000px;margin:0 auto;}
+  .back{display:inline-block;color:#bcd0ea;text-decoration:none;font-weight:700;font-size:.9rem;margin-bottom:8px;}
+  .hero{text-align:center;color:#fff;margin-bottom:8px;}
+  .hero .sao{width:78px;height:78px;}
+  .hero h1{font-size:1.7rem;margin:4px 0 2px;}
+  .hero .sub{font-weight:700;color:#cfe0f5;font-size:1rem;}
+  .tag{display:inline-block;background:var(--teal);color:#fff;font-weight:800;border-radius:999px;padding:7px 20px;margin:10px 0 6px;font-size:1rem;}
+  .hint{color:#bcd0ea;font-size:.9rem;margin-bottom:20px;text-align:center;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;}
+  .card{background:var(--cream);border-radius:18px;padding:16px 16px 14px;box-shadow:0 10px 24px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:8px;position:relative;}
+  .card .num{position:absolute;top:10px;right:14px;font-size:2.2rem;font-weight:900;color:rgba(23,48,73,.1);}
+  .card .ttl{font-size:1.08rem;font-weight:900;color:var(--navy);line-height:1.2;padding-right:30px;}
+  .card .mantra{font-size:.86rem;font-weight:700;color:#587a72;background:#E7F5F1;border-radius:10px;padding:6px 11px;line-height:1.3;}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;}
+  .btns a,.btns span{text-decoration:none;text-align:center;border-radius:11px;padding:10px 6px;font-weight:800;font-size:.94rem;}
+  .b-learn{background:var(--blue);color:#fff;} .b-play{background:var(--green);color:#fff;}
+  .b-soon{background:#E2E2DA;color:#9aa0a6;cursor:not-allowed;}
+  .foot{text-align:center;color:#bcd0ea;font-size:.85rem;margin-top:24px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Về trang chủ khóa học</a>
+  <div class="hero">
+    <svg class="sao" viewBox="0 0 100 100" id="sao"></svg>
+    <h1>Level 2 · Chồi</h1>
+    <div class="sub">Lớp 3–5 · Tự gõ prompt · Hiểu &amp; đánh giá AI sâu hơn</div>
+    <div class="tag">🌿 AI gợi ý – Em quyết định</div>
+  </div>
+  <div class="hint">Bài có dấu ✦ là bài "đinh" đã làm. Các bài khác đang được phát triển tiếp.</div>
+  <div class="grid" id="grid"></div>
+  <div class="foot">Khung 12 buổi Level 2 — xem chi tiết trong KhungNoiDung_Level2_va_Level3.md</div>
+</div>
+<script>
+document.getElementById('sao').innerHTML=`
+  <defs><radialGradient id="g" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#9BE8D8"/><stop offset="100%" stop-color="#1FA38C"/></radialGradient></defs>
+  <path d="M50 6 L61 38 L95 38 L67 58 L78 92 L50 71 L22 92 L33 58 L5 38 L39 38 Z" fill="url(#g)" stroke="#0E7A66" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="41" cy="50" r="5" fill="#0c3a31"/><circle cx="59" cy="50" r="5" fill="#0c3a31"/>
+  <circle cx="43" cy="48" r="1.6" fill="#fff"/><circle cx="61" cy="48" r="1.6" fill="#fff"/>
+  <path d="M42 60 Q50 68 58 60" stroke="#0c3a31" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+
+const BUOI=[
+ {n:1,t:"AI quanh em",m:"Nhận ra AI trong đời sống",learn:null,play:null},
+ {n:2,t:"Vì sao AI trả lời được? ✦",m:"AI học từ dữ liệu, đoán chữ tiếp theo",learn:"BaiGiang_Buoi2_Vi_Sao_AI_Tra_Loi_Duoc.html",play:null},
+ {n:3,t:"AI không \"biết\" như em nghĩ",m:"AI đoán, không hiểu nghĩa như người",learn:null,play:null},
+ {n:4,t:"Tự viết prompt rõ ràng ✦",m:"Mình nói càng rõ, AI giúp càng đúng",learn:null,play:"TroChoi_Buoi4_Tu_Viet_Prompt.html"},
+ {n:5,t:"Hỏi nối tiếp (follow-up)",m:"Biết hỏi thêm để đào sâu",learn:null,play:null},
+ {n:6,t:"AI có thể bịa",m:"Thông tin bịa nghe rất thật",learn:null,play:null},
+ {n:7,t:"Kiểm chứng nguồn",m:"Đối chiếu với nguồn tin cậy",learn:null,play:null},
+ {n:8,t:"So sánh & chọn",m:"Đọc 2 đáp án, chọn cái tốt",learn:null,play:null},
+ {n:9,t:"Quyền riêng tư nâng cao",m:"Dữ liệu cá nhân, mật khẩu",learn:null,play:null},
+ {n:10,t:"Sáng tạo có trách nhiệm",m:"Ghi rõ AI giúp phần nào",learn:null,play:null},
+ {n:11,t:"AI và hình ảnh",m:"Ảnh AI có thể giả",learn:null,play:null},
+ {n:12,t:"Dự án nhỏ",m:"Đặt vấn đề → dùng AI → kiểm chứng",learn:null,play:null}
+];
+const grid=document.getElementById('grid');
+BUOI.forEach(b=>{
+  const c=document.createElement('div'); c.className='card';
+  const learn=b.learn?`<a class="b-learn" href="${b.learn}">📖 Học</a>`:`<span class="b-soon">📖 Sắp có</span>`;
+  const play=b.play?`<a class="b-play" href="${b.play}">⌨️ Chơi</a>`:`<span class="b-soon">⌨️ Sắp có</span>`;
+  c.innerHTML=`<div class="num">${b.n}</div><div class="ttl">Buổi ${b.n}: ${b.t}</div>`+
+    `<div class="mantra">💬 ${b.m}</div><div class="btns">${learn}${play}</div>`;
+  grid.appendChild(c);
+});
+</script>
+</body>
+</html>

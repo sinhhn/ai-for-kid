@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little AI Commander · Buổi 8 · AI cho lựa chọn</title>
+<style>
+  :root{
+    --navy:#1F3A5F; --gold:#FFC53D; --sky:#DCEBFF; --cream:#FFF8E7;
+    --green:#3DBE5A; --blue:#4FA3E0; --ink:#22303F; --white:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:'Baloo 2','Comic Sans MS','Segoe UI',sans-serif;
+    background:radial-gradient(circle at 20% 10%,#2A4A73 0,var(--navy) 60%);
+    color:var(--ink);min-height:100%;display:flex;align-items:center;justify-content:center;
+    padding:16px;overflow-x:hidden;
+  }
+  .stage{
+    width:min(960px,100%);background:var(--cream);border-radius:32px;
+    box-shadow:0 24px 60px rgba(0,0,0,.35);padding:28px 26px 30px;position:relative;overflow:hidden;
+  }
+  .bubble{position:absolute;border-radius:50%;opacity:.5;pointer-events:none;}
+  .topbar{display:flex;align-items:center;gap:14px;margin-bottom:14px;position:relative;z-index:2;}
+  .sao{width:62px;height:62px;flex:0 0 auto;}
+  .titles h1{font-size:1.45rem;color:var(--navy);line-height:1.1;}
+  .titles p{font-size:.95rem;color:#5a6b7a;font-weight:600;}
+  .progress{margin-left:auto;text-align:right;}
+  .progress small{display:block;color:#5a6b7a;font-weight:700;}
+
+  .screen{position:relative;z-index:2;}
+  .hidden{display:none!important;}
+
+  .intro{text-align:center;padding:18px 6px 4px;}
+  .intro .big-sao{width:120px;height:120px;margin:4px auto 10px;}
+  .intro h2{color:var(--navy);font-size:1.7rem;margin-bottom:8px;}
+  .intro .lead{font-size:1.12rem;color:var(--ink);max-width:640px;margin:0 auto 18px;font-weight:600;}
+
+  .card{background:var(--white);border-radius:22px;padding:18px 20px;text-align:center;
+    box-shadow:0 8px 0 rgba(31,58,95,.08);margin-bottom:12px;}
+  .scene-emoji{font-size:2.6rem;line-height:1;margin-bottom:4px;}
+  .ai-says{font-size:.85rem;font-weight:800;color:var(--gold);letter-spacing:1px;text-transform:uppercase;}
+  .scene-text{font-size:1.3rem;color:var(--navy);font-weight:800;line-height:1.25;margin:4px auto;max-width:680px;}
+
+  .ask{font-size:1.08rem;font-weight:900;color:var(--navy);text-align:center;margin:6px 0 12px;}
+  .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+  .opt{border:none;border-radius:18px;padding:18px 8px 16px;cursor:pointer;background:var(--white);color:var(--navy);
+    font-family:inherit;font-weight:800;font-size:1rem;line-height:1.15;box-shadow:0 6px 0 rgba(31,58,95,.12);
+    transition:transform .08s,box-shadow .08s;display:flex;flex-direction:column;align-items:center;gap:8px;}
+  .opt .oem{font-size:2.3rem;}
+  .opt:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(31,58,95,.12);}
+  .opt:hover{outline:3px solid var(--gold);}
+  .opt.picked{outline:4px solid var(--green);background:#E5F8E9;}
+
+  .reasons{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .reason{border:none;border-radius:16px;padding:14px 12px;cursor:pointer;background:var(--white);color:var(--navy);
+    font-family:inherit;font-weight:800;font-size:1rem;box-shadow:0 5px 0 rgba(31,58,95,.12);
+    transition:transform .08s;display:flex;align-items:center;gap:10px;text-align:left;}
+  .reason .rem{font-size:1.5rem;}
+  .reason:active{transform:translateY(3px);}
+  .reason:hover{outline:3px solid var(--gold);}
+
+  .summary{background:#E5F8E9;border:3px solid var(--green);border-radius:18px;padding:16px 18px;text-align:center;
+    font-weight:800;color:var(--navy);font-size:1.2rem;line-height:1.35;margin-top:6px;display:none;}
+  .summary.show{display:block;animation:pop .3s ease;}
+  @keyframes pop{from{transform:scale(.92);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .next{margin:14px auto 0;display:block;background:var(--navy);color:var(--white);border:none;border-radius:999px;
+    padding:13px 30px;font-family:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;}
+  .next:active{transform:scale(.97);}
+
+  .end{text-align:center;padding:14px 6px;}
+  .end .big-sao{width:120px;height:120px;margin:0 auto 8px;}
+  .end h2{color:var(--navy);font-size:1.8rem;margin-bottom:6px;}
+  .mantra{background:var(--gold);color:var(--navy);font-weight:900;border-radius:20px;
+    padding:16px;font-size:1.25rem;margin:14px auto;max-width:560px;line-height:1.3;}
+  .replay{background:var(--green);color:var(--white);border:none;border-radius:999px;padding:14px 34px;
+    font-family:inherit;font-weight:800;font-size:1.1rem;cursor:pointer;}
+  .voicebar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:0 0 18px;font-weight:700;color:#5a6b7a;}
+  .voicebar select{font-family:inherit;font-weight:700;border:2px solid #cfe0f5;border-radius:12px;padding:8px 12px;
+    background:var(--white);color:var(--navy);font-size:.95rem;max-width:260px;}
+  .vtest{background:var(--sky);color:var(--navy);border:none;border-radius:12px;padding:8px 14px;font-family:inherit;font-weight:800;cursor:pointer;}
+  .teacher-note{margin-top:18px;font-size:.82rem;color:#5a6b7a;text-align:center;line-height:1.4;position:relative;z-index:2;}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:50;}
+  @media(max-width:560px){
+    .opts{grid-template-columns:repeat(3,1fr);} .opt{font-size:.85rem;padding:14px 4px;} .opt .oem{font-size:1.8rem;}
+    .scene-text{font-size:1.12rem;} .titles h1{font-size:1.1rem;}
+  }
+</style>
+</head>
+<body>
+<canvas class="confetti" id="confetti"></canvas>
+<div class="stage" id="stage">
+  <span class="bubble" style="width:160px;height:160px;background:#FFE39B;top:-60px;right:-40px;"></span>
+  <span class="bubble" style="width:120px;height:120px;background:#BFE0FF;bottom:-50px;left:-30px;"></span>
+
+  <div class="topbar">
+    <svg class="sao" viewBox="0 0 100 100" id="topSao"></svg>
+    <div class="titles">
+      <h1>AI cho lựa chọn – Con chọn</h1>
+      <p>Buổi 8 · Little AI Commander · Cùng bạn Sao</p>
+    </div>
+    <div class="progress hidden" id="progress"><small id="progText">Lượt 1 / 4</small></div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="screen intro" id="introScreen">
+    <svg class="big-sao" viewBox="0 0 100 100" id="introSao"></svg>
+    <h2>AI mở 3 cánh cửa – Con chọn!</h2>
+    <p class="lead">AI gợi ý cho con vài lựa chọn. Con chọn cái con thích và nói <b>vì sao</b> nhé. Không có lựa chọn nào sai — quan trọng là con có lý do!</p>
+    <div class="voicebar" id="voicebar">
+      <label for="voicePick">🎙️ Giọng đọc:</label>
+      <select id="voicePick"><option>Đang tìm giọng…</option></select>
+      <button class="vtest" id="voiceTest" type="button">Nghe thử</button>
+    </div>
+    <button class="replay" id="startBtn">▶ Bắt đầu chọn</button>
+  </div>
+
+  <!-- GAME -->
+  <div class="screen hidden" id="gameScreen">
+    <div class="card">
+      <div class="scene-emoji" id="sceneEmoji">🎁</div>
+      <div class="ai-says">AI gợi ý cho con</div>
+      <div class="scene-text" id="sceneText">...</div>
+    </div>
+    <div class="ask" id="askText">Con chọn cái nào?</div>
+    <div class="opts" id="opts"></div>
+    <div id="reasonWrap" class="hidden">
+      <div class="ask" style="margin-top:16px">Vì sao con chọn?</div>
+      <div class="reasons" id="reasons"></div>
+    </div>
+    <div class="summary" id="summary"></div>
+    <button class="next hidden" id="nextBtn">Tiếp theo →</button>
+  </div>
+
+  <!-- END -->
+  <div class="screen hidden end" id="endScreen">
+    <svg class="big-sao" viewBox="0 0 100 100" id="endSao"></svg>
+    <h2>Con quyết định rất giỏi!</h2>
+    <p style="font-weight:700;color:#5a6b7a">Mỗi lần con chọn và nói được lý do, con là người chỉ huy thật sự đó!</p>
+    <div class="mantra">“Con chọn<br>vì con có lý do.”</div>
+    <button class="replay" id="replayBtn">🔁 Chơi lại</button>
+  </div>
+
+  <div class="teacher-note">
+    💡 Mẹo cho cô: hỏi thêm “Có lựa chọn nào con KHÔNG chọn không? Vì sao?”. Khen lý do của bé dù rất đơn giản. AI gợi ý – Con quyết định.
+  </div>
+</div>
+
+<script>
+function saoSVG(){
+  return `
+  <defs><radialGradient id="g" cx="50%" cy="40%" r="60%">
+    <stop offset="0%" stop-color="#FFE07A"/><stop offset="100%" stop-color="#FFC53D"/></radialGradient></defs>
+  <path d="M50 6 L61 38 L95 38 L67 58 L78 92 L50 71 L22 92 L33 58 L5 38 L39 38 Z"
+    fill="url(#g)" stroke="#E8A800" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="41" cy="50" r="5" fill="#3a2b00"/><circle cx="59" cy="50" r="5" fill="#3a2b00"/>
+  <circle cx="43" cy="48" r="1.6" fill="#fff"/><circle cx="61" cy="48" r="1.6" fill="#fff"/>
+  <path d="M42 60 Q50 68 58 60" stroke="#3a2b00" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="34" cy="58" r="3.5" fill="#FF9A8B" opacity=".6"/><circle cx="66" cy="58" r="3.5" fill="#FF9A8B" opacity=".6"/>`;
+}
+['topSao','introSao','endSao'].forEach(id=>{const e=document.getElementById(id); if(e) e.innerHTML=saoSVG();});
+
+const ROUNDS = [
+  {e:"🎁", q:"Chọn quà sinh nhật cho bạn thích động vật và thích đọc.", opts:[
+    {em:"📚", label:"Sách về động vật"},{em:"🧸", label:"Thú bông"},{em:"🎨", label:"Bộ màu vẽ"}]},
+  {e:"🐾", q:"Chọn nhân vật chính cho câu chuyện của con.", opts:[
+    {em:"🐱", label:"Chú mèo"},{em:"🐉", label:"Chú rồng nhỏ"},{em:"🐢", label:"Bạn rùa"}]},
+  {e:"🎨", q:"Chọn màu cho bầu trời trong tranh của con.", opts:[
+    {em:"🔵", label:"Xanh dương"},{em:"🌅", label:"Hồng cam"},{em:"🟣", label:"Tím"}]},
+  {e:"🍎", q:"Chọn một bữa xế khỏe mạnh sau giờ học.", opts:[
+    {em:"🍎", label:"Quả táo"},{em:"🥕", label:"Cà rốt"},{em:"🍌", label:"Quả chuối"}]}
+];
+const REASONS = [
+  {em:"😍", label:"Vì con thích nó"},
+  {em:"🎯", label:"Vì nó hợp nhất"},
+  {em:"🌈", label:"Vì nó đẹp"},
+  {em:"💡", label:"Vì con thấy nó hay"}
+];
+
+let round=0, chosen=null;
+const $=id=>document.getElementById(id);
+function show(s){['introScreen','gameScreen','endScreen'].forEach(x=>$(x).classList.add('hidden'));$(s).classList.remove('hidden');}
+
+function startGame(){ round=0; $('progress').classList.remove('hidden'); show('gameScreen'); render(); }
+function render(){
+  chosen=null;
+  const r=ROUNDS[round];
+  $('progText').textContent='Lượt '+(round+1)+' / '+ROUNDS.length;
+  $('sceneEmoji').textContent=r.e;
+  $('sceneText').textContent=r.q;
+  $('askText').textContent='Con chọn cái nào?';
+  $('reasonWrap').classList.add('hidden');
+  $('summary').classList.remove('show'); $('summary').textContent='';
+  $('nextBtn').classList.add('hidden');
+  const wrap=$('opts'); wrap.innerHTML='';
+  r.opts.forEach(o=>{
+    const b=document.createElement('button'); b.className='opt';
+    b.innerHTML='<span class="oem">'+o.em+'</span>'+o.label;
+    b.onclick=()=>pickOpt(o,b);
+    wrap.appendChild(b);
+  });
+  ttsSpeak(r.q);
+}
+function pickOpt(o,btn){
+  chosen=o;
+  [...$('opts').children].forEach(x=>x.classList.remove('picked'));
+  btn.classList.add('picked');
+  const rw=$('reasonWrap'); rw.classList.remove('hidden');
+  const wrap=$('reasons'); wrap.innerHTML='';
+  REASONS.forEach(rs=>{
+    const b=document.createElement('button'); b.className='reason';
+    b.innerHTML='<span class="rem">'+rs.em+'</span>'+rs.label;
+    b.onclick=()=>pickReason(rs);
+    wrap.appendChild(b);
+  });
+  ttsSpeak('Con chọn '+o.label+'. Vì sao con chọn?');
+}
+function pickReason(rs){
+  const txt='Con chọn “'+chosen.label+'” '+rs.label.replace(/^Vì /,'vì ')+'.';
+  const s=$('summary'); s.textContent='✨ '+txt; s.classList.add('show');
+  $('reasonWrap').classList.add('hidden');
+  $('nextBtn').classList.remove('hidden');
+  confetti(); ttsSpeak(txt+' Con là người quyết định!');
+}
+function next(){ round++; if(round>=ROUNDS.length){ endGame(); } else { render(); } }
+function endGame(){ show('endScreen'); confetti(); ttsSpeak('Hoan hô! Con đã tự chọn và nói được lý do. Con chọn vì con có lý do!'); }
+
+let chosenVoice=null, viVoices=[];
+function scoreVoice(v){
+  const n=(v.name||'').toLowerCase(); let s=0;
+  if(/natural|neural/.test(n)) s+=100;
+  if(/online/.test(n)) s+=60;
+  if(/google/.test(n)) s+=50;
+  if(/hoaimy|nam minh|namminh|linh|hoai my/.test(n)) s+=40;
+  if(v.localService===false) s+=20;
+  return s;
+}
+function loadVoices(){
+  if(!('speechSynthesis' in window))return;
+  const all=speechSynthesis.getVoices();
+  viVoices=all.filter(v=>v.lang&&v.lang.toLowerCase().startsWith('vi'));
+  viVoices.sort((a,b)=>scoreVoice(b)-scoreVoice(a));
+  const sel=$('voicePick'); if(!sel)return;
+  if(viVoices.length){
+    sel.innerHTML=viVoices.map((v,i)=>`<option value="${i}">${v.name}</option>`).join('');
+    chosenVoice=viVoices[0];
+  }else{ sel.innerHTML='<option>Máy chưa có giọng tiếng Việt</option>'; }
+}
+if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+function ttsSpeak(text){
+  if(!('speechSynthesis' in window)||!text)return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='vi-VN'; if(chosenVoice)u.voice=chosenVoice; u.rate=.9; u.pitch=1.05;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+const cv=$('confetti'), cx=cv.getContext('2d'); let parts=[],raf=null;
+function resize(){cv.width=innerWidth;cv.height=innerHeight;} resize(); addEventListener('resize',resize);
+function confetti(){
+  const colors=['#FFC53D','#3DBE5A','#EB5757','#4FA3E0','#E25C8B'];
+  for(let i=0;i<90;i++)parts.push({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*9,vy:Math.random()*-9-3,
+    s:6+Math.random()*6,c:colors[i%colors.length],r:Math.random()*6,vr:(Math.random()-.5)*.4,life:70});
+  if(!raf)loop();
+}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height); let alive=false;
+  parts.forEach(p=>{if(p.life<=0)return;alive=true;p.vy+=.32;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life--;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore();});
+  if(alive){raf=requestAnimationFrame(loop);}else{raf=null;parts=[];cx.clearRect(0,0,cv.width,cv.height);}
+}
+
+$('startBtn').onclick=startGame;
+$('replayBtn').onclick=startGame;
+$('nextBtn').onclick=next;
+$('voicePick').onchange=e=>{const i=+e.target.value; if(viVoices[i])chosenVoice=viVoices[i];};
+$('voiceTest').onclick=()=>ttsSpeak('Xin chào, mình là bạn Sao! Mình sẽ đọc cho con nghe nhé.');
+</script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài giảng · Buổi 12 · Dự án tốt nghiệp</title>
+<style>
+  :root{--navy:#1F3A5F;--gold:#FFC53D;--sky:#DCEBFF;--cream:#FFF8E7;--green:#3DBE5A;--blue:#4FA3E0;--ink:#22303F;--white:#fff;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{font-family:'Baloo 2','Comic Sans MS','Segoe UI',sans-serif;
+    background:radial-gradient(circle at 20% 10%,#2A4A73 0,var(--navy) 60%);
+    color:var(--ink);min-height:100%;display:flex;align-items:center;justify-content:center;padding:16px;overflow-x:hidden;}
+  .stage{width:min(900px,100%);background:var(--cream);border-radius:32px;box-shadow:0 24px 60px rgba(0,0,0,.35);
+    padding:26px 24px 28px;position:relative;overflow:hidden;}
+  .bubble{position:absolute;border-radius:50%;opacity:.5;pointer-events:none;}
+  .topbar{display:flex;align-items:center;gap:14px;margin-bottom:14px;position:relative;z-index:2;}
+  .sao{width:58px;height:58px;flex:0 0 auto;}
+  .titles h1{font-size:1.3rem;color:var(--navy);line-height:1.1;}
+  .titles p{font-size:.9rem;color:#5a6b7a;font-weight:600;}
+  .badge-learn{margin-left:auto;background:var(--blue);color:#fff;font-weight:800;font-size:.8rem;border-radius:999px;padding:6px 14px;}
+  .screen{position:relative;z-index:2;}
+  .hidden{display:none!important;}
+  .slide{background:var(--white);border-radius:24px;padding:30px 24px;text-align:center;box-shadow:0 10px 0 rgba(31,58,95,.08);min-height:300px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .slide .em{font-size:4.6rem;line-height:1;margin-bottom:10px;}
+  .slide h2{color:var(--navy);font-size:1.7rem;margin-bottom:12px;line-height:1.15;}
+  .slide p{font-size:1.3rem;color:#3a4a5a;font-weight:600;line-height:1.45;max-width:620px;}
+  .listen{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:var(--sky);color:var(--navy);
+    border:none;border-radius:999px;padding:10px 20px;font-weight:800;font-size:1rem;cursor:pointer;font-family:inherit;}
+  .listen:active{transform:scale(.96);}
+  .nav{display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:12px;}
+  .navbtn{background:var(--navy);color:#fff;border:none;border-radius:999px;padding:13px 26px;font-family:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;}
+  .navbtn.ghost{background:#E2D9C2;color:#7a6f57;}
+  .navbtn:active{transform:scale(.97);}
+  .dots{display:flex;gap:8px;}
+  .dot{width:13px;height:13px;border-radius:50%;background:#E2D9C2;}
+  .dot.cur{background:var(--gold);transform:scale(1.25);} .dot.done{background:var(--green);}
+  /* intro + end */
+  .center{text-align:center;padding:14px 6px;}
+  .center .big-sao{width:120px;height:120px;margin:4px auto 10px;}
+  .center h2{color:var(--navy);font-size:1.7rem;margin-bottom:8px;}
+  .center .lead{font-size:1.12rem;color:var(--ink);max-width:600px;margin:0 auto 16px;font-weight:600;}
+  .mantra{background:var(--gold);color:var(--navy);font-weight:900;border-radius:20px;padding:16px;font-size:1.3rem;margin:8px auto 16px;max-width:560px;line-height:1.3;}
+  .start{background:var(--green);color:#fff;border:none;border-radius:999px;padding:14px 34px;font-family:inherit;font-weight:800;font-size:1.1rem;cursor:pointer;}
+  .play{background:var(--gold);color:var(--navy);border:none;border-radius:999px;padding:15px 34px;font-family:inherit;font-weight:900;font-size:1.15rem;cursor:pointer;text-decoration:none;display:inline-block;}
+  .play:active{transform:scale(.97);}
+  .replay{background:#E2D9C2;color:#5a6b7a;border:none;border-radius:999px;padding:11px 24px;font-family:inherit;font-weight:800;font-size:.98rem;cursor:pointer;margin-top:12px;display:block;margin-left:auto;margin-right:auto;}
+  .voicebar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:6px 0 16px;font-weight:700;color:#5a6b7a;}
+  .voicebar select{font-family:inherit;font-weight:700;border:2px solid #cfe0f5;border-radius:12px;padding:8px 12px;background:var(--white);color:var(--navy);font-size:.95rem;max-width:240px;}
+  .vtest{background:var(--sky);color:var(--navy);border:none;border-radius:12px;padding:8px 14px;font-family:inherit;font-weight:800;cursor:pointer;}
+  .teacher-note{margin-top:16px;font-size:.82rem;color:#5a6b7a;text-align:center;line-height:1.4;position:relative;z-index:2;}
+  @media(max-width:560px){.slide .em{font-size:3.6rem;}.slide h2{font-size:1.4rem;}.slide p{font-size:1.12rem;}.titles h1{font-size:1.05rem;}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <span class="bubble" style="width:160px;height:160px;background:#FFE39B;top:-60px;right:-40px;"></span>
+  <span class="bubble" style="width:120px;height:120px;background:#BFE0FF;bottom:-50px;left:-30px;"></span>
+  <div class="topbar">
+    <svg class="sao" viewBox="0 0 100 100" id="topSao"></svg>
+    <div class="titles"><h1 id="lessonTitle">Dự án tốt nghiệp</h1><p>Buổi 12 · Bài giảng · Cùng bạn Sao</p></div>
+    <span class="badge-learn">📖 HỌC</span>
+  </div>
+
+  <!-- INTRO -->
+  <div class="screen center" id="introScreen">
+    <svg class="big-sao" viewBox="0 0 100 100" id="introSao"></svg>
+    <h2 id="introH">Cùng Sao tìm hiểu nhé!</h2>
+    <p class="lead" id="introLead">Bạn Sao sẽ giảng cho con vài điều thật đơn giản. Con nghe Sao đọc, rồi mình cùng chơi nhé!</p>
+    <div class="voicebar" id="voicebar">
+      <label for="voicePick">🎙️ Giọng đọc:</label>
+      <select id="voicePick"><option>Đang tìm giọng…</option></select>
+      <button class="vtest" id="voiceTest" type="button">Nghe thử</button>
+    </div>
+    <button class="start" id="startBtn">▶ Bắt đầu học</button>
+  </div>
+
+  <!-- SLIDES -->
+  <div class="screen hidden" id="slideScreen">
+    <div class="slide">
+      <div class="em" id="sEm">🤖</div>
+      <h2 id="sH"></h2>
+      <p id="sP"></p>
+      <button class="listen" id="listenBtn">🔊 Nghe lại</button>
+    </div>
+    <div class="nav">
+      <button class="navbtn ghost" id="prevBtn">◀ Trước</button>
+      <div class="dots" id="dots"></div>
+      <button class="navbtn" id="nextBtn">Tiếp ▶</button>
+    </div>
+  </div>
+
+  <!-- END -->
+  <div class="screen hidden center" id="endScreen">
+    <svg class="big-sao" viewBox="0 0 100 100" id="endSao"></svg>
+    <h2>Con nhớ nhé!</h2>
+    <div class="mantra" id="mantraBox"></div>
+    <a class="play" id="playLink" href="#">🎮 Sang trò chơi</a>
+    <button class="replay" id="replayBtn">🔁 Xem lại bài giảng</button>
+  </div>
+
+  <div class="teacher-note">💡 Cô chiếu bài giảng trước, hỏi lại vài câu cho bé nhớ, rồi mở trò chơi. AI gợi ý – Con quyết định.</div>
+</div>
+
+<script>
+// ===== Cấu hình riêng cho buổi này =====
+const SLIDES = [
+  {e:"🏅", h:"Con là Little AI Commander", t:"Hôm nay con dùng tất cả những điều đã học."},
+  {e:"🪜", h:"Hành trình 6 bước", t:"Nghĩ → Hỏi AI → Kiểm tra → Sửa → Quyết định → Trình bày."},
+  {e:"🧠", h:"Sản phẩm có suy nghĩ của con", t:"AI giúp con, nhưng phần quyết định là của con."},
+  {e:"🎉", h:"Con làm được!", t:"Con biết hỏi, kiểm tra, sửa, chọn và giữ an toàn."}
+];
+const MANTRA = "Con là người chỉ huy.\nAI gợi ý – Con quyết định.";
+const GAME = "TroChoi_Buoi12_Du_An_Tot_Nghiep.html";
+// =======================================
+
+function saoSVG(){return `
+  <defs><radialGradient id="g" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#FFE07A"/><stop offset="100%" stop-color="#FFC53D"/></radialGradient></defs>
+  <path d="M50 6 L61 38 L95 38 L67 58 L78 92 L50 71 L22 92 L33 58 L5 38 L39 38 Z" fill="url(#g)" stroke="#E8A800" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="41" cy="50" r="5" fill="#3a2b00"/><circle cx="59" cy="50" r="5" fill="#3a2b00"/>
+  <circle cx="43" cy="48" r="1.6" fill="#fff"/><circle cx="61" cy="48" r="1.6" fill="#fff"/>
+  <path d="M42 60 Q50 68 58 60" stroke="#3a2b00" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="34" cy="58" r="3.5" fill="#FF9A8B" opacity=".6"/><circle cx="66" cy="58" r="3.5" fill="#FF9A8B" opacity=".6"/>`;}
+['topSao','introSao','endSao'].forEach(id=>{const e=document.getElementById(id); if(e) e.innerHTML=saoSVG();});
+
+let idx=0;
+const $=id=>document.getElementById(id);
+function show(s){['introScreen','slideScreen','endScreen'].forEach(x=>$(x).classList.add('hidden'));$(s).classList.remove('hidden');}
+function start(){ idx=0; show('slideScreen'); render(); }
+function render(){
+  const s=SLIDES[idx];
+  $('sEm').textContent=s.e; $('sH').textContent=s.h; $('sP').textContent=s.t;
+  $('prevBtn').style.visibility = idx===0 ? 'hidden':'visible';
+  $('nextBtn').textContent = idx===SLIDES.length-1 ? 'Xong ✓' : 'Tiếp ▶';
+  const d=$('dots'); d.innerHTML='';
+  SLIDES.forEach((_,i)=>{const x=document.createElement('span'); x.className='dot'+(i<idx?' done':(i===idx?' cur':'')); d.appendChild(x);});
+  ttsSpeak(s.h+'. '+s.t);
+}
+function nextSlide(){ if(idx>=SLIDES.length-1){ endLesson(); } else { idx++; render(); } }
+function prevSlide(){ if(idx>0){ idx--; render(); } }
+function endLesson(){
+  show('endScreen');
+  $('mantraBox').innerHTML='“'+MANTRA.replace(/\n/g,'<br>')+'”';
+  $('playLink').setAttribute('href',GAME);
+  ttsSpeak('Con nhớ nhé: '+MANTRA.replace(/\n/g,' ')+' Bây giờ mình cùng chơi nào!');
+}
+
+let chosenVoice=null, viVoices=[];
+function scoreVoice(v){const n=(v.name||'').toLowerCase();let s=0;
+  if(/natural|neural/.test(n))s+=100; if(/online/.test(n))s+=60; if(/google/.test(n))s+=50;
+  if(/hoaimy|nam minh|namminh|linh|hoai my/.test(n))s+=40; if(v.localService===false)s+=20; return s;}
+function loadVoices(){
+  if(!('speechSynthesis' in window))return;
+  viVoices=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('vi'));
+  viVoices.sort((a,b)=>scoreVoice(b)-scoreVoice(a));
+  const sel=$('voicePick'); if(!sel)return;
+  if(viVoices.length){ sel.innerHTML=viVoices.map((v,i)=>`<option value="${i}">${v.name}</option>`).join(''); chosenVoice=viVoices[0]; }
+  else{ sel.innerHTML='<option>Máy chưa có giọng tiếng Việt</option>'; }
+}
+if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+function ttsSpeak(text){ if(!('speechSynthesis' in window)||!text)return;
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='vi-VN'; if(chosenVoice)u.voice=chosenVoice; u.rate=.92; u.pitch=1.05; speechSynthesis.speak(u);}catch(e){}}
+
+$('startBtn').onclick=start;
+$('nextBtn').onclick=nextSlide;
+$('prevBtn').onclick=prevSlide;
+$('listenBtn').onclick=()=>ttsSpeak(SLIDES[idx].h+'. '+SLIDES[idx].t);
+$('replayBtn').onclick=start;
+$('voicePick').onchange=e=>{const i=+e.target.value; if(viVoices[i])chosenVoice=viVoices[i];};
+$('voiceTest').onclick=()=>ttsSpeak('Xin chào, mình là bạn Sao! Mình sẽ giảng bài cho con nghe nhé.');
+</script>
+</body>
+</html>

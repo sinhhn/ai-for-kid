@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+
+# File test tạm
+audio_test.mp3
+
+# File tạm của Office
+~$*

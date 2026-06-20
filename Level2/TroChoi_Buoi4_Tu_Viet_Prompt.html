@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little AI Commander · Level 2 · Tự viết prompt</title>
+<style>
+  :root{--navy:#173049;--teal:#1FA38C;--gold:#FFC53D;--sky:#DCEBFF;--cream:#FBFBF4;--green:#3DBE5A;--ink:#22303F;--white:#fff;--muted:#5a6b7a;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{font-family:'Baloo 2','Segoe UI',sans-serif;background:radial-gradient(circle at 18% 8%,#23506b 0,var(--navy) 60%);
+    color:var(--ink);min-height:100%;display:flex;align-items:center;justify-content:center;padding:16px;overflow-x:hidden;}
+  .stage{width:min(900px,100%);background:var(--cream);border-radius:28px;box-shadow:0 24px 60px rgba(0,0,0,.35);padding:24px 24px 26px;position:relative;}
+  .topbar{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+  .sao{width:54px;height:54px;flex:0 0 auto;}
+  .titles h1{font-size:1.3rem;color:var(--navy);line-height:1.1;}
+  .titles p{font-size:.9rem;color:var(--muted);font-weight:600;}
+  .lv{margin-left:auto;background:var(--teal);color:#fff;font-weight:800;font-size:.78rem;border-radius:999px;padding:6px 13px;}
+  .screen{position:relative;}
+  .hidden{display:none!important;}
+  .intro{text-align:center;padding:12px 6px 4px;}
+  .intro .big-sao{width:104px;height:104px;margin:0 auto 8px;}
+  .intro h2{color:var(--navy);font-size:1.5rem;margin-bottom:8px;}
+  .intro .lead{font-size:1.06rem;color:var(--ink);max-width:600px;margin:0 auto 14px;font-weight:600;}
+  .checklist{text-align:left;max-width:440px;margin:0 auto 16px;background:var(--white);border-radius:16px;padding:14px 18px;
+    box-shadow:0 5px 0 rgba(0,0,0,.05);font-weight:700;color:#3a4a5a;line-height:1.8;}
+  .start{background:var(--teal);color:#fff;border:none;border-radius:999px;padding:13px 32px;font-family:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;}
+  .progress{margin-left:auto;text-align:right;font-weight:700;color:var(--muted);font-size:.85rem;}
+
+  .task{background:var(--navy);color:#fff;border-radius:18px;padding:16px 18px;margin-bottom:12px;}
+  .task .lab{font-size:.78rem;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--gold);}
+  .task .q{font-size:1.22rem;font-weight:800;line-height:1.3;margin-top:3px;}
+  textarea{width:100%;min-height:96px;border:2px solid #cfe0d8;border-radius:16px;padding:14px 16px;font-family:inherit;
+    font-size:1.08rem;font-weight:600;color:var(--navy);resize:vertical;background:var(--white);line-height:1.4;}
+  textarea:focus{outline:none;border-color:var(--teal);}
+  .row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  .btn{border:none;border-radius:14px;padding:13px 22px;font-family:inherit;font-weight:800;font-size:1.02rem;cursor:pointer;}
+  .btn.send{background:var(--teal);color:#fff;flex:1;min-width:160px;}
+  .btn.ghost{background:#E7E7DC;color:#6a6f63;}
+  .btn:active{transform:scale(.97);}
+
+  .result{margin-top:14px;border-radius:18px;padding:16px 18px;background:var(--white);box-shadow:0 6px 0 rgba(0,0,0,.05);display:none;}
+  .result.show{display:block;animation:pop .25s ease;}
+  @keyframes pop{from{transform:scale(.96);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .stars{font-size:1.7rem;letter-spacing:3px;text-align:center;margin-bottom:4px;}
+  .verdict{text-align:center;font-weight:900;font-size:1.15rem;margin-bottom:8px;}
+  .verdict.good{color:var(--green);} .verdict.mid{color:#C98A00;} .verdict.low{color:#C0612A;}
+  .checks{display:grid;gap:6px;margin-top:4px;}
+  .ck{display:flex;align-items:center;gap:9px;font-weight:700;font-size:.98rem;}
+  .ck .ic{width:24px;text-align:center;font-size:1.1rem;}
+  .ck.yes{color:#2E7D46;} .ck.no{color:#9aa3ab;}
+  .tip{background:#FFF6DA;border-radius:12px;padding:10px 14px;margin-top:10px;font-weight:700;color:#7a5e00;line-height:1.4;font-size:.96rem;}
+  .nextbtn{margin-top:12px;background:var(--navy);color:#fff;border:none;border-radius:999px;padding:12px 26px;font-family:inherit;font-weight:800;font-size:1rem;cursor:pointer;display:block;margin-left:auto;}
+
+  .end{text-align:center;padding:12px 6px;}
+  .end .big-sao{width:104px;height:104px;margin:0 auto 6px;}
+  .end h2{color:var(--navy);font-size:1.5rem;margin-bottom:8px;}
+  .mantra{background:var(--gold);color:var(--navy);font-weight:900;border-radius:18px;padding:14px;font-size:1.18rem;margin:12px auto;max-width:520px;line-height:1.3;}
+  .replay{background:var(--teal);color:#fff;border:none;border-radius:999px;padding:13px 30px;font-family:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;}
+  .teacher-note{margin-top:16px;font-size:.82rem;color:var(--muted);text-align:center;line-height:1.4;}
+  @media(max-width:560px){.task .q{font-size:1.08rem;}.titles h1{font-size:1.05rem;}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="topbar">
+    <svg class="sao" viewBox="0 0 100 100" id="topSao"></svg>
+    <div class="titles"><h1>Tự viết prompt rõ ràng</h1><p>Level 2 · Buổi 4 · Cùng bạn Sao</p></div>
+    <span class="lv">🌿 CHỒI</span>
+  </div>
+
+  <!-- INTRO -->
+  <div class="screen intro" id="introScreen">
+    <svg class="big-sao" viewBox="0 0 100 100" id="introSao"></svg>
+    <h2>Em tự viết yêu cầu cho AI!</h2>
+    <p class="lead">Lần này em <b>tự gõ</b> câu yêu cầu (prompt). Bạn Sao sẽ chấm xem câu của em đã <b>đủ rõ</b> chưa và gợi ý cách viết tốt hơn.</p>
+    <div class="checklist">Một prompt rõ thường có:<br>🎨 Chi tiết (màu, số lượng, kích thước)<br>🏃 Hành động (đang làm gì)<br>📍 Nơi chốn (ở đâu)<br>📐 Kiểu trả lời (ngắn gọn, có ví dụ…)</div>
+    <button class="start" id="startBtn">▶ Bắt đầu viết</button>
+  </div>
+
+  <!-- GAME -->
+  <div class="screen hidden" id="gameScreen">
+    <div style="display:flex;align-items:center;margin-bottom:10px">
+      <span style="font-weight:800;color:var(--muted);font-size:.9rem" id="roundLab">Câu 1</span>
+      <span class="progress" id="progText">1 / 3</span>
+    </div>
+    <div class="task"><div class="lab">Nhiệm vụ</div><div class="q" id="taskText">...</div></div>
+    <textarea id="promptInput" placeholder="✍️ Gõ câu yêu cầu của em ở đây..."></textarea>
+    <div class="row">
+      <button class="btn send" id="sendBtn">📤 Gửi cho Sao chấm</button>
+      <button class="btn ghost hidden" id="retryBtn">✏️ Viết lại cho rõ hơn</button>
+    </div>
+    <div class="result" id="result">
+      <div class="stars" id="stars"></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="checks" id="checks"></div>
+      <div class="tip" id="tip"></div>
+      <button class="nextbtn" id="nextBtn">Câu tiếp theo →</button>
+    </div>
+  </div>
+
+  <!-- END -->
+  <div class="screen hidden end" id="endScreen">
+    <svg class="big-sao" viewBox="0 0 100 100" id="endSao"></svg>
+    <h2>Em viết prompt rất tiến bộ!</h2>
+    <p style="font-weight:700;color:var(--muted)" id="endMsg"></p>
+    <div class="mantra">“Mình nói càng rõ,<br>AI giúp càng đúng ý.”</div>
+    <button class="replay" id="replayBtn">🔁 Chơi lại</button>
+  </div>
+
+  <div class="teacher-note">💡 Mẹo cho thầy cô: khuyến khích HS viết lại để tăng sao — đó chính là kỹ năng tinh chỉnh prompt. Có thể cho thử prompt thật trên công cụ AI (GV thao tác). AI gợi ý – Em quyết định.</div>
+</div>
+
+<script>
+function saoSVG(){return `
+  <defs><radialGradient id="g" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#9BE8D8"/><stop offset="100%" stop-color="#1FA38C"/></radialGradient></defs>
+  <path d="M50 6 L61 38 L95 38 L67 58 L78 92 L50 71 L22 92 L33 58 L5 38 L39 38 Z" fill="url(#g)" stroke="#0E7A66" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="41" cy="50" r="5" fill="#0c3a31"/><circle cx="59" cy="50" r="5" fill="#0c3a31"/>
+  <circle cx="43" cy="48" r="1.6" fill="#fff"/><circle cx="61" cy="48" r="1.6" fill="#fff"/>
+  <path d="M42 60 Q50 68 58 60" stroke="#0c3a31" stroke-width="3" fill="none" stroke-linecap="round"/>`;}
+['topSao','introSao','endSao'].forEach(id=>{const e=document.getElementById(id); if(e) e.innerHTML=saoSVG();});
+
+const TASKS = [
+  {lab:"Câu 1 · Vẽ tranh", q:"Viết câu yêu cầu AI VẼ một bức tranh em thích."},
+  {lab:"Câu 2 · Kể chuyện", q:"Viết câu yêu cầu AI KỂ một câu chuyện ngắn."},
+  {lab:"Câu 3 · Giải thích", q:"Viết câu yêu cầu AI GIẢI THÍCH một điều em tò mò."}
+];
+
+const DIMS = [
+  {key:"len",  ic:"📝", okLabel:"Đủ dài, không cụt ngủn", tip:"viết dài hơn một chút"},
+  {key:"detail",ic:"🎨", okLabel:"Có chi tiết (màu/số lượng/kích thước)", tip:"thêm màu sắc, số lượng hoặc kích thước"},
+  {key:"action",ic:"🏃", okLabel:"Có hành động (đang làm gì)", tip:"cho biết đối tượng đang làm gì"},
+  {key:"place", ic:"📍", okLabel:"Có nơi chốn / bối cảnh", tip:"nói rõ ở đâu"},
+  {key:"format",ic:"📐", okLabel:"Có yêu cầu kiểu trả lời", tip:"nêu kiểu trả lời (vd: ngắn gọn, có ví dụ, vui)"}
+];
+
+function analyze(t){
+  const s=t.toLowerCase();
+  const words=t.trim().split(/\s+/).filter(Boolean).length;
+  return {
+    len: words>=8,
+    detail: /(đỏ|cam|vàng|xanh|lam|lục|tím|hồng|nâu|đen|trắng|xám|to|nhỏ|lớn|bé|cao|thấp|dài|ngắn|khổng lồ|tí hon|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười|nhiều|vài|mấy|\d)/.test(s),
+    action: /(đang|chạy|nhảy|ngủ|ăn|bay|bơi|đọc|chơi|hát|cười|khóc|vẽ|nấu|đi|leo|ngồi|đứng|cầm|ôm|nhìn|bắt|đá|ném|trồng|tưới)/.test(s),
+    place: /(ở |trên |dưới |trong |ngoài |bên |cạnh |tại |giữa |công viên|rừng|biển|bãi biển|nhà|trường|lớp|vườn|sông|núi|bầu trời|đường|sân|hồ|cánh đồng)/.test(s),
+    format: /(ngắn|dài|câu|từ|dễ hiểu|đơn giản|cho lớp|cho học sinh|ví dụ|vui|hài|chi tiết|từng bước|liệt kê|gạch đầu dòng|\d ?câu)/.test(s)
+  };
+}
+
+let round=0, score=0, totalStars=0;
+const $=id=>document.getElementById(id);
+function show(s){['introScreen','gameScreen','endScreen'].forEach(x=>$(x).classList.add('hidden'));$(s).classList.remove('hidden');}
+
+function startGame(){ round=0; totalStars=0; show('gameScreen'); render(); }
+function render(){
+  const t=TASKS[round];
+  $('roundLab').textContent=t.lab;
+  $('progText').textContent=(round+1)+' / '+TASKS.length;
+  $('taskText').textContent=t.q;
+  $('promptInput').value='';
+  $('result').classList.remove('show');
+  $('retryBtn').classList.add('hidden');
+  $('sendBtn').classList.remove('hidden');
+  $('promptInput').focus();
+  ttsSpeak(t.q);
+}
+function send(){
+  const txt=$('promptInput').value.trim();
+  if(txt.length<2){ ttsSpeak('Em hãy gõ câu yêu cầu trước nhé.'); return; }
+  const a=analyze(txt);
+  const got=DIMS.filter(d=>a[d.key]).length;
+  totalStars+=got;
+  $('stars').textContent='⭐'.repeat(got)+'☆'.repeat(DIMS.length-got);
+  const v=$('verdict');
+  v.className='verdict '+(got>=4?'good':got>=2?'mid':'low');
+  v.textContent = got>=4 ? 'Rất rõ ràng! 👏' : got>=2 ? 'Khá rồi, thêm chút nữa nhé!' : 'Còn chung chung quá!';
+  const ch=$('checks'); ch.innerHTML='';
+  DIMS.forEach(d=>{
+    const ok=a[d.key];
+    const row=document.createElement('div'); row.className='ck '+(ok?'yes':'no');
+    row.innerHTML='<span class="ic">'+(ok?'✅':'⬜')+'</span>'+d.ic+' '+d.okLabel;
+    ch.appendChild(row);
+  });
+  const miss=DIMS.filter(d=>!a[d.key]).map(d=>d.tip);
+  $('tip').innerHTML = miss.length ? '💡 Thử thêm: '+miss.join('; ')+'.' : '🌟 Tuyệt vời! Prompt của em đã rất đầy đủ.';
+  $('result').classList.add('show');
+  $('retryBtn').classList.remove('hidden');
+  $('nextBtn').textContent = round===TASKS.length-1 ? 'Xem kết quả ✓' : 'Câu tiếp theo →';
+  ttsSpeak(v.textContent+' '+(miss.length?('Thử thêm '+miss.join(', ')):'Prompt của em rất đầy đủ!'));
+}
+function retry(){ $('result').classList.remove('show'); $('promptInput').focus(); }
+function next(){ round++; if(round>=TASKS.length){ endGame(); } else { render(); } }
+function endGame(){
+  show('endScreen');
+  const max=TASKS.length*DIMS.length;
+  let msg;
+  if(totalStars>=max*0.8) msg='Em là cao thủ viết prompt! Câu nào cũng rõ ràng, đầy đủ.';
+  else if(totalStars>=max*0.5) msg='Em viết tốt lắm! Nhớ: càng nhiều chi tiết, AI càng hiểu đúng.';
+  else msg='Khởi đầu tốt! Lần sau thêm chi tiết, hành động, nơi chốn và kiểu trả lời nhé.';
+  $('endMsg').textContent='Em đạt '+totalStars+' / '+max+' sao. '+msg;
+  ttsSpeak('Em đạt '+totalStars+' trên '+max+' sao. '+msg);
+}
+
+let chosenVoice=null, viVoices=[];
+function scoreVoice(v){const n=(v.name||'').toLowerCase();let s=0;
+  if(/natural|neural/.test(n))s+=100; if(/online/.test(n))s+=60; if(/google/.test(n))s+=50;
+  if(/hoaimy|nam minh|namminh|linh|hoai my/.test(n))s+=40; if(v.localService===false)s+=20; return s;}
+function loadVoices(){if(!('speechSynthesis' in window))return;
+  viVoices=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('vi'));
+  viVoices.sort((a,b)=>scoreVoice(b)-scoreVoice(a)); if(viVoices.length)chosenVoice=viVoices[0];}
+if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+function ttsSpeak(text){if(!('speechSynthesis' in window)||!text)return;
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='vi-VN'; if(chosenVoice)u.voice=chosenVoice; u.rate=.96; u.pitch=1.0; speechSynthesis.speak(u);}catch(e){}}
+
+$('startBtn').onclick=startGame;
+$('sendBtn').onclick=send;
+$('retryBtn').onclick=retry;
+$('nextBtn').onclick=next;
+$('replayBtn').onclick=startGame;
+$('promptInput').addEventListener('keydown',e=>{ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)) send(); });
+</script>
+</body>
+</html>

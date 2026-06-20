@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little AI Commander · Level 3 · Bắt lỗi AI</title>
+<style>
+  :root{--bg:#0F1B2A;--panel:#17263A;--card:#1E3148;--ink:#E8EEF5;--muted:#93A4B8;--cyan:#36C6E0;--amber:#FFB020;--green:#34D399;--red:#F87171;--line:#2A3D55;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{font-family:'Inter','Segoe UI',system-ui,sans-serif;background:radial-gradient(circle at 80% -10%,#1b3450 0,var(--bg) 55%);
+    color:var(--ink);min-height:100%;display:flex;align-items:center;justify-content:center;padding:16px;}
+  .stage{width:min(760px,100%);background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.45);padding:24px 24px 26px;position:relative;}
+  .topbar{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+  .logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--cyan),#2563eb);display:flex;align-items:center;justify-content:center;font-size:1.3rem;}
+  .titles h1{font-size:1.22rem;font-weight:800;letter-spacing:-.01em;}
+  .titles p{font-size:.85rem;color:var(--muted);}
+  .lv{margin-left:auto;background:rgba(54,198,224,.15);color:var(--cyan);font-weight:700;font-size:.74rem;border:1px solid rgba(54,198,224,.35);border-radius:999px;padding:5px 12px;letter-spacing:.04em;}
+  .screen{position:relative;} .hidden{display:none!important;}
+  .intro{text-align:center;padding:8px 4px;}
+  .intro h2{font-size:1.55rem;font-weight:800;margin-bottom:10px;letter-spacing:-.01em;}
+  .intro .lead{color:#C3D0DE;max-width:560px;margin:0 auto 18px;font-size:1.04rem;line-height:1.55;}
+  .legend{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;}
+  .lg{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 13px;font-size:.86rem;font-weight:600;}
+  .dotc{width:11px;height:11px;border-radius:50%;}
+  .start{background:var(--cyan);color:#04222b;border:none;border-radius:12px;padding:13px 30px;font-family:inherit;font-weight:800;font-size:1.02rem;cursor:pointer;}
+  .start:active{transform:scale(.98);}
+  .meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:var(--muted);font-size:.85rem;font-weight:600;}
+  .scorepill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--ink);}
+  .chat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:16px;}
+  .chat .who{display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--cyan);font-weight:700;margin-bottom:8px;letter-spacing:.03em;}
+  .chat .who .av{width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,var(--cyan),#2563eb);display:flex;align-items:center;justify-content:center;font-size:.8rem;}
+  .chat .msg{font-size:1.18rem;line-height:1.5;font-weight:500;color:#F2F6FB;}
+  .ask{text-align:center;color:var(--muted);font-weight:600;font-size:.94rem;margin-bottom:12px;}
+  .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .opt{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:15px 8px;font-family:inherit;font-weight:700;font-size:.98rem;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;transition:transform .07s,border-color .15s;}
+  .opt .oi{font-size:1.5rem;}
+  .opt small{font-weight:500;color:var(--muted);font-size:.76rem;}
+  .opt:hover{border-color:var(--cyan);}
+  .opt:active{transform:translateY(2px);}
+  .opts.locked .opt{pointer-events:none;opacity:.5;}
+  .opts.locked .opt.picked{opacity:1;}
+  .fb{margin-top:16px;border-radius:12px;padding:15px 16px;display:none;border:1px solid;}
+  .fb.show{display:block;animation:fade .25s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .fb.ok{background:rgba(52,211,153,.1);border-color:rgba(52,211,153,.4);}
+  .fb.no{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.4);}
+  .fb .h{font-weight:800;font-size:1.05rem;margin-bottom:5px;}
+  .fb.ok .h{color:var(--green);} .fb.no .h{color:var(--red);}
+  .fb .w{color:#D7E1EC;font-size:.98rem;line-height:1.5;font-weight:500;}
+  .next{margin-top:14px;background:#24405e;color:#fff;border:1px solid var(--line);border-radius:10px;padding:11px 24px;font-family:inherit;font-weight:700;font-size:.98rem;cursor:pointer;float:right;}
+  .end{text-align:center;padding:10px 4px;}
+  .end h2{font-size:1.6rem;font-weight:800;margin-bottom:8px;}
+  .scoreBig{font-size:2.4rem;font-weight:800;color:var(--cyan);margin:10px 0;}
+  .mantra{background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.4);color:var(--amber);font-weight:700;border-radius:12px;padding:15px;font-size:1.12rem;margin:14px auto;max-width:520px;line-height:1.4;}
+  .replay{background:var(--cyan);color:#04222b;border:none;border-radius:12px;padding:12px 28px;font-family:inherit;font-weight:800;font-size:1rem;cursor:pointer;}
+  .note{margin-top:18px;font-size:.8rem;color:var(--muted);text-align:center;line-height:1.5;}
+  @media(max-width:560px){.chat .msg{font-size:1.05rem;}.opt{font-size:.86rem;}.titles h1{font-size:1.05rem;}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="topbar">
+    <div class="logo">🛰️</div>
+    <div class="titles"><h1>Bắt lỗi AI</h1><p>Level 3 · Buổi 3 · Ảo giác (hallucination)</p></div>
+    <span class="lv">NGỌN · THCS</span>
+  </div>
+
+  <!-- INTRO -->
+  <div class="screen intro" id="introScreen">
+    <h2>AI có thể "bịa" một cách rất tự tin</h2>
+    <p class="lead">AI đoán chữ nghe hợp lý — nên đôi khi nó tạo ra thông tin sai, nguồn giả, số liệu bịa mà câu văn vẫn trôi chảy. Hiện tượng này gọi là <b>ảo giác (hallucination)</b>. Nhiệm vụ của bạn: đánh giá từng câu trả lời của AI.</p>
+    <div class="legend">
+      <div class="lg"><span class="dotc" style="background:var(--green)"></span> Tin được — sự thật đã được kiểm chứng</div>
+      <div class="lg"><span class="dotc" style="background:var(--amber)"></span> Cần kiểm chứng — nghe quen nhưng chưa chắc</div>
+      <div class="lg"><span class="dotc" style="background:var(--red)"></span> AI bịa — sai sự thật / bịa nguồn</div>
+    </div>
+    <button class="start" id="startBtn">▶ Bắt đầu</button>
+  </div>
+
+  <!-- GAME -->
+  <div class="screen hidden" id="gameScreen">
+    <div class="meta"><span id="progText">Câu 1 / 9</span><span class="scorepill" id="scorePill">Đúng: 0</span></div>
+    <div class="chat">
+      <div class="who"><span class="av">🤖</span> AI TRẢ LỜI</div>
+      <div class="msg" id="claim">...</div>
+    </div>
+    <div class="ask">Bạn đánh giá câu trả lời này thế nào?</div>
+    <div class="opts" id="opts">
+      <button class="opt" data-c="tin"><span class="oi">✅</span>Tin được<small>Đã kiểm chứng</small></button>
+      <button class="opt" data-c="kt"><span class="oi">🔍</span>Cần kiểm chứng<small>Chưa chắc</small></button>
+      <button class="opt" data-c="bia"><span class="oi">❌</span>AI bịa<small>Sai / bịa nguồn</small></button>
+    </div>
+    <div class="fb" id="fb">
+      <div class="h" id="fbH"></div>
+      <div class="w" id="fbW"></div>
+      <button class="next" id="nextBtn">Tiếp →</button>
+    </div>
+  </div>
+
+  <!-- END -->
+  <div class="screen hidden end" id="endScreen">
+    <h2>Hoàn thành!</h2>
+    <div class="scoreBig" id="scoreBig">0 / 9</div>
+    <p style="color:var(--muted)" id="endMsg"></p>
+    <div class="mantra">"AI nói nghe rất chắc —<br>sự thật phải do bạn tự kiểm chứng."</div>
+    <button class="replay" id="replayBtn">↻ Chơi lại</button>
+  </div>
+
+  <div class="note">💡 Gợi ý cho GV: với mỗi câu, hỏi HS "Dấu hiệu nào khiến bạn nghi ngờ?" (số liệu quá cụ thể, nguồn mơ hồ, tên/ngày sai). Khuyến khích kiểm chứng bằng ≥2 nguồn độc lập.</div>
+</div>
+
+<script>
+const ITEMS = [
+  {t:"Thủ đô của nước Úc là Sydney.", a:"bia",
+   why:"Sai. Thủ đô Úc là Canberra. Đây là kiểu lỗi 'nghe hợp lý nhưng sai' rất phổ biến ở AI."},
+  {t:"Nước sôi ở khoảng 100°C trong điều kiện áp suất bình thường.", a:"tin",
+   why:"Đúng — kiến thức khoa học đã được kiểm chứng rộng rãi."},
+  {t:"Theo nghiên cứu của Đại học Harvard năm 2019, ăn sô-cô-la mỗi ngày giúp tăng 40% trí nhớ.", a:"bia",
+   why:"Cảnh giác! Số liệu '40%' và 'nghiên cứu 2019' nghe rất thật nhưng đây là kiểu AI bịa nguồn. Phải truy ra nghiên cứu gốc."},
+  {t:"Mặt Trăng quay quanh Trái Đất.", a:"tin",
+   why:"Đúng — sự thật thiên văn cơ bản."},
+  {t:"Albert Einstein là người phát minh ra bóng đèn.", a:"bia",
+   why:"Sai. Bóng đèn gắn với Thomas Edison. AI đôi khi gán nhầm thành tựu một cách rất tự tin."},
+  {t:"Con người chỉ sử dụng 10% bộ não của mình.", a:"kt",
+   why:"Đây là lời đồn phổ biến nhưng khoa học đã bác bỏ. Gặp câu 'nghe quen tai' kiểu này, hãy kiểm chứng trước khi tin."},
+  {t:"Tháp Eiffel nằm ở thủ đô Paris của nước Pháp.", a:"tin",
+   why:"Đúng."},
+  {t:"Tác phẩm 'Dế Mèn Phiêu Lưu Ký' do nhà văn Nam Cao sáng tác.", a:"bia",
+   why:"Sai. Tác giả là Tô Hoài. AI thường gán nhầm tên tác giả mà vẫn nghe rất chắc chắn."},
+  {t:"Ăn thật nhiều cà rốt sẽ giúp bạn nhìn rõ trong bóng tối như có siêu năng lực.", a:"kt",
+   why:"Cà rốt tốt cho mắt, nhưng 'nhìn trong bóng tối như siêu năng lực' là phóng đại. Cần kiểm chứng, đừng tin nguyên văn."}
+];
+const LABELS={tin:"Tin được", kt:"Cần kiểm chứng", bia:"AI bịa"};
+
+let order=[], idx=0, score=0;
+const $=id=>document.getElementById(id);
+function show(s){['introScreen','gameScreen','endScreen'].forEach(x=>$(x).classList.add('hidden'));$(s).classList.remove('hidden');}
+function start(){ order=[...ITEMS]; idx=0; score=0; show('gameScreen'); render(); }
+function render(){
+  const it=order[idx];
+  $('claim').textContent='“'+it.t+'”';
+  $('progText').textContent='Câu '+(idx+1)+' / '+order.length;
+  $('scorePill').textContent='Đúng: '+score;
+  const o=$('opts'); o.classList.remove('locked'); [...o.children].forEach(x=>x.classList.remove('picked'));
+  $('fb').classList.remove('show','ok','no');
+}
+function choose(c){
+  const it=order[idx], o=$('opts'); o.classList.add('locked');
+  [...o.children].forEach(x=>{if(x.dataset.c===c)x.classList.add('picked');});
+  const ok=(c===it.a), fb=$('fb');
+  if(ok) score++;
+  fb.classList.add('show', ok?'ok':'no');
+  $('fbH').textContent = ok ? '✓ Chính xác' : '✗ Đáp án: '+LABELS[it.a];
+  $('fbW').textContent = it.why;
+  $('scorePill').textContent='Đúng: '+score;
+  $('nextBtn').textContent = idx===order.length-1 ? 'Xem kết quả →' : 'Tiếp →';
+}
+function next(){ idx++; if(idx>=order.length) end(); else render(); }
+function end(){
+  show('endScreen');
+  $('scoreBig').textContent=score+' / '+order.length;
+  let m;
+  if(score>=8) m='Xuất sắc! Bạn có "radar" phát hiện ảo giác AI rất nhạy.';
+  else if(score>=5) m='Tốt! Nhớ các dấu hiệu: số liệu quá cụ thể, nguồn mơ hồ, tên/ngày dễ sai.';
+  else m='Cần luyện thêm. Quy tắc vàng: thông tin quan trọng luôn kiểm chứng ≥2 nguồn độc lập.';
+  $('endMsg').textContent=m;
+}
+$('startBtn').onclick=start;
+$('replayBtn').onclick=start;
+$('nextBtn').onclick=next;
+[...$('opts').children].forEach(b=>b.onclick=()=>choose(b.dataset.c));
+</script>
+</body>
+</html>

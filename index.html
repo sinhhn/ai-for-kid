@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little AI Commander · Menu 12 buổi</title>
+<style>
+  :root{--navy:#1F3A5F;--gold:#FFC53D;--sky:#DCEBFF;--cream:#FFF8E7;--green:#3DBE5A;--blue:#4FA3E0;--ink:#22303F;--white:#fff;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{font-family:'Baloo 2','Comic Sans MS','Segoe UI',sans-serif;
+    background:radial-gradient(circle at 20% 0%,#2A4A73 0,var(--navy) 55%);color:var(--ink);min-height:100vh;padding:24px 16px 40px;}
+  .wrap{max-width:1040px;margin:0 auto;}
+  .hero{text-align:center;color:#fff;margin-bottom:8px;}
+  .hero .sao{width:88px;height:88px;}
+  .hero h1{font-size:2rem;margin:4px 0 2px;}
+  .hero .sub{font-weight:700;color:#cfe0f5;font-size:1.02rem;}
+  .tagline{display:inline-block;background:var(--gold);color:var(--navy);font-weight:900;border-radius:999px;
+    padding:8px 22px;margin:12px 0 6px;font-size:1.05rem;}
+  .hint{color:#bcd0ea;font-size:.9rem;margin-bottom:14px;text-align:center;}
+  .levelnav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:22px;}
+  .levelnav span,.levelnav a{border-radius:999px;padding:9px 18px;font-weight:800;font-size:.92rem;text-decoration:none;}
+  .lvcur{background:var(--gold);color:var(--navy);}
+  .lvlink{color:#fff;border:1.5px solid rgba(255,255,255,.35);}
+  .lvlink.l2{background:rgba(31,163,140,.35);} .lvlink.l3{background:rgba(54,198,224,.22);}
+  .lvlink:hover{border-color:#fff;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;}
+  .card{background:var(--cream);border-radius:22px;padding:18px 18px 16px;box-shadow:0 12px 28px rgba(0,0,0,.25);
+    display:flex;flex-direction:column;gap:8px;position:relative;overflow:hidden;}
+  .card .num{position:absolute;top:12px;right:16px;font-size:2.4rem;font-weight:900;color:rgba(31,58,95,.12);}
+  .card .top{display:flex;align-items:center;gap:12px;}
+  .card .em{font-size:2.4rem;flex:0 0 auto;}
+  .card .ttl{font-size:1.18rem;font-weight:900;color:var(--navy);line-height:1.15;}
+  .card .mantra{font-size:.92rem;font-weight:700;color:#7a6a3a;background:#FFF1C9;border-radius:12px;padding:7px 12px;line-height:1.3;}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;}
+  .btns a{text-decoration:none;text-align:center;border-radius:14px;padding:12px 8px;font-weight:800;font-size:1rem;
+    transition:transform .08s;display:block;}
+  .btns a:active{transform:scale(.96);}
+  .b-learn{background:var(--blue);color:#fff;}
+  .b-play{background:var(--green);color:#fff;}
+  .foot{text-align:center;color:#bcd0ea;font-size:.85rem;margin-top:26px;line-height:1.5;}
+  @media(max-width:560px){.hero h1{font-size:1.55rem;}.grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <svg class="sao" viewBox="0 0 100 100" id="heroSao"></svg>
+    <h1>AI for Kids – Little AI Commander</h1>
+    <div class="sub">Bé Chỉ Huy AI · Cùng bạn Sao</div>
+    <div class="tagline">AI gợi ý – Con quyết định</div>
+  </div>
+  <div class="hint">👉 Mỗi buổi: bấm <b>📖 Học</b> để Sao giảng bài, rồi <b>🎮 Chơi</b> để luyện tập.</div>
+  <div class="levelnav">
+    <span class="lvcur">🌱 Level 1 · Mầm (Lớp 1–2)</span>
+    <a class="lvlink l2" href="Level2/index.html">🌿 Level 2 · Chồi (Lớp 3–5) →</a>
+    <a class="lvlink l3" href="Level3/index.html">🌳 Level 3 · Ngọn (THCS) →</a>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="foot">12 buổi học · Bài giảng kiến thức + Trò chơi tương tác<br>Chạy offline trên trình duyệt · Có giọng đọc tiếng Việt</div>
+</div>
+
+<script>
+function saoSVG(){return `
+  <defs><radialGradient id="g" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#FFE07A"/><stop offset="100%" stop-color="#FFC53D"/></radialGradient></defs>
+  <path d="M50 6 L61 38 L95 38 L67 58 L78 92 L50 71 L22 92 L33 58 L5 38 L39 38 Z" fill="url(#g)" stroke="#E8A800" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="41" cy="50" r="5" fill="#3a2b00"/><circle cx="59" cy="50" r="5" fill="#3a2b00"/>
+  <circle cx="43" cy="48" r="1.6" fill="#fff"/><circle cx="61" cy="48" r="1.6" fill="#fff"/>
+  <path d="M42 60 Q50 68 58 60" stroke="#3a2b00" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="34" cy="58" r="3.5" fill="#FF9A8B" opacity=".6"/><circle cx="66" cy="58" r="3.5" fill="#FF9A8B" opacity=".6"/>`;}
+document.getElementById('heroSao').innerHTML=saoSVG();
+
+const BUOI = [
+  {n:1, em:"🤖", t:"AI là gì?", m:"AI là công cụ, không phải người", slug:"AI_La_Gi"},
+  {n:2, em:"🧰", t:"AI giúp được gì?", m:"AI giúp con nghĩ, con vẫn là người làm", slug:"AI_Giup_Duoc_Gi"},
+  {n:3, em:"❤️", t:"AI và cảm xúc", m:"AI không có cảm xúc thật như con người", slug:"AI_Va_Cam_Xuc"},
+  {n:4, em:"❓", t:"Hỏi rõ để AI hiểu", m:"Con nói rõ, AI giúp tốt hơn", slug:"Hoi_Ro"},
+  {n:5, em:"🍲", t:"Hỏi lại khi chưa vừa ý", m:"Chưa hay thì hỏi lại", slug:"Hoi_Lai"},
+  {n:6, em:"🔍", t:"AI có thể sai", m:"AI nói cũng phải kiểm tra", slug:"AI_Co_The_Sai"},
+  {n:7, em:"🚦", t:"Đèn xanh – vàng – đỏ", m:"Xanh thì đi, vàng kiểm tra, đỏ dừng lại", slug:"Den_Xanh_Vang_Do"},
+  {n:8, em:"🚪", t:"AI cho lựa chọn", m:"Con chọn vì con có lý do", slug:"AI_Cho_Lua_Chon"},
+  {n:9, em:"🧑‍✈️", t:"Con được từ chối AI", m:"AI gợi ý, con quyết định", slug:"Con_Duoc_Tu_Choi_AI"},
+  {n:10, em:"✍️", t:"Kể chuyện cùng AI", m:"AI giúp nghĩ ý tưởng, con là tác giả", slug:"Ke_Chuyen"},
+  {n:11, em:"🎬", t:"Vẽ tranh cùng AI", m:"Con là đạo diễn", slug:"Ve_Tranh"},
+  {n:12, em:"🏅", t:"Dự án tốt nghiệp", m:"Con là người chỉ huy", slug:"Du_An_Tot_Nghiep"}
+];
+
+const grid=document.getElementById('grid');
+BUOI.forEach(b=>{
+  const learn="BaiGiang_Buoi"+b.n+"_"+b.slug+".html";
+  const play="TroChoi_Buoi"+b.n+"_"+b.slug+".html";
+  const c=document.createElement('div'); c.className='card';
+  c.innerHTML=
+    '<div class="num">'+b.n+'</div>'+
+    '<div class="top"><div class="em">'+b.em+'</div><div class="ttl">Buổi '+b.n+': '+b.t+'</div></div>'+
+    '<div class="mantra">💬 “'+b.m+'”</div>'+
+    '<div class="btns"><a class="b-learn" href="'+learn+'">📖 Học</a><a class="b-play" href="'+play+'">🎮 Chơi</a></div>';
+  grid.appendChild(c);
+});
+</script>
+</body>
+</html>

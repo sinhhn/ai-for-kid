@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bài giảng · Level 2 · Vì sao AI trả lời được?</title>
+<style>
+  :root{--navy:#173049;--teal:#1FA38C;--gold:#FFC53D;--sky:#DCEBFF;--cream:#FBFBF4;--green:#3DBE5A;--ink:#22303F;--white:#fff;--muted:#5a6b7a;}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{font-family:'Baloo 2','Segoe UI',sans-serif;background:radial-gradient(circle at 18% 8%,#23506b 0,var(--navy) 60%);
+    color:var(--ink);min-height:100%;display:flex;align-items:center;justify-content:center;padding:16px;}
+  .stage{width:min(880px,100%);background:var(--cream);border-radius:28px;box-shadow:0 24px 60px rgba(0,0,0,.35);padding:24px 22px 26px;position:relative;}
+  .topbar{display:flex;align-items:center;gap:14px;margin-bottom:14px;}
+  .sao{width:52px;height:52px;flex:0 0 auto;}
+  .titles h1{font-size:1.22rem;color:var(--navy);line-height:1.1;}
+  .titles p{font-size:.88rem;color:var(--muted);font-weight:600;}
+  .lv{margin-left:auto;background:var(--teal);color:#fff;font-weight:800;font-size:.78rem;border-radius:999px;padding:6px 13px;}
+  .screen{position:relative;} .hidden{display:none!important;}
+  .center{text-align:center;padding:12px 6px;}
+  .center .big-sao{width:110px;height:110px;margin:0 auto 8px;}
+  .center h2{color:var(--navy);font-size:1.5rem;margin-bottom:8px;}
+  .center .lead{font-size:1.05rem;color:var(--ink);max-width:600px;margin:0 auto 16px;font-weight:600;}
+  .start{background:var(--teal);color:#fff;border:none;border-radius:999px;padding:13px 32px;font-family:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;}
+  .slide{background:var(--white);border-radius:22px;padding:28px 22px;text-align:center;box-shadow:0 10px 0 rgba(23,48,73,.08);min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .slide .em{font-size:4.2rem;margin-bottom:10px;}
+  .slide h2{color:var(--navy);font-size:1.55rem;margin-bottom:10px;line-height:1.15;}
+  .slide p{font-size:1.2rem;color:#3a4a5a;font-weight:600;line-height:1.45;max-width:600px;}
+  .demo{margin-top:6px;width:100%;max-width:520px;}
+  .demo .q{font-size:1.35rem;font-weight:800;color:var(--navy);margin-bottom:12px;}
+  .demo .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .demo .opt{border:none;border-radius:14px;padding:14px 6px;background:#EAF6F3;color:var(--navy);font-family:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;box-shadow:0 5px 0 rgba(31,163,140,.18);}
+  .demo .opt:active{transform:translateY(3px);}
+  .demo .opt.ok{background:var(--green);color:#fff;} .demo .opt.bad{background:#F3C9C0;}
+  .demo .fb{margin-top:12px;font-weight:700;color:#2E7D46;font-size:1.05rem;min-height:24px;line-height:1.4;}
+  .listen{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:var(--sky);color:var(--navy);border:none;border-radius:999px;padding:9px 18px;font-weight:800;font-size:.98rem;cursor:pointer;font-family:inherit;}
+  .nav{display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:12px;}
+  .navbtn{background:var(--navy);color:#fff;border:none;border-radius:999px;padding:12px 24px;font-family:inherit;font-weight:800;font-size:1.02rem;cursor:pointer;}
+  .navbtn.ghost{background:#E7E7DC;color:#7a6f57;}
+  .dots{display:flex;gap:7px;}
+  .dot{width:12px;height:12px;border-radius:50%;background:#D7D9CC;}
+  .dot.cur{background:var(--gold);transform:scale(1.25);} .dot.done{background:var(--teal);}
+  .mantra{background:var(--gold);color:var(--navy);font-weight:900;border-radius:18px;padding:15px;font-size:1.2rem;margin:8px auto 14px;max-width:520px;line-height:1.3;}
+  .play{background:var(--teal);color:#fff;border:none;border-radius:999px;padding:14px 30px;font-family:inherit;font-weight:900;font-size:1.08rem;cursor:pointer;text-decoration:none;display:inline-block;}
+  .replay{background:#E7E7DC;color:#6a6f63;border:none;border-radius:999px;padding:10px 22px;font-family:inherit;font-weight:800;font-size:.95rem;cursor:pointer;margin-top:12px;display:block;margin-left:auto;margin-right:auto;}
+  .teacher-note{margin-top:16px;font-size:.82rem;color:var(--muted);text-align:center;line-height:1.4;}
+  @media(max-width:560px){.slide .em{font-size:3.4rem;}.slide h2{font-size:1.3rem;}.slide p{font-size:1.08rem;}.titles h1{font-size:1.02rem;}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="topbar">
+    <svg class="sao" viewBox="0 0 100 100" id="topSao"></svg>
+    <div class="titles"><h1>Vì sao AI trả lời được?</h1><p>Level 2 · Buổi 2 · Bài giảng · Cùng bạn Sao</p></div>
+    <span class="lv">🌿 CHỒI · HỌC</span>
+  </div>
+
+  <div class="screen center" id="introScreen">
+    <svg class="big-sao" viewBox="0 0 100 100" id="introSao"></svg>
+    <h2>AI lấy câu trả lời từ đâu?</h2>
+    <p class="lead">Nhiều bạn nghĩ AI "biết tuốt". Sự thật thú vị hơn nhiều! Cùng Sao khám phá cách AI thực sự hoạt động nhé.</p>
+    <button class="start" id="startBtn">▶ Bắt đầu học</button>
+  </div>
+
+  <div class="screen hidden" id="slideScreen">
+    <div class="slide" id="slide"></div>
+    <div class="nav">
+      <button class="navbtn ghost" id="prevBtn">◀ Trước</button>
+      <div class="dots" id="dots"></div>
+      <button class="navbtn" id="nextBtn">Tiếp ▶</button>
+    </div>
+  </div>
+
+  <div class="screen hidden center" id="endScreen">
+    <svg class="big-sao" viewBox="0 0 100 100" id="endSao"></svg>
+    <h2>Ghi nhớ nhé!</h2>
+    <div class="mantra">“AI đoán chữ từ những gì nó đã đọc —<br>nên rất giỏi, nhưng vẫn có thể sai.”</div>
+    <a class="play" id="playLink" href="index.html">🎮 Về menu Level 2</a>
+    <button class="replay" id="replayBtn">🔁 Xem lại bài giảng</button>
+  </div>
+
+  <div class="teacher-note">💡 Mẹo cho thầy cô: nhấn mạnh "AI không tra cứu sự thật, nó đoán chữ hợp lý nhất" → đó là lý do AI đôi khi bịa. AI gợi ý – Em quyết định.</div>
+</div>
+
+<script>
+function saoSVG(){return `
+  <defs><radialGradient id="g" cx="50%" cy="40%" r="60%"><stop offset="0%" stop-color="#9BE8D8"/><stop offset="100%" stop-color="#1FA38C"/></radialGradient></defs>
+  <path d="M50 6 L61 38 L95 38 L67 58 L78 92 L50 71 L22 92 L33 58 L5 38 L39 38 Z" fill="url(#g)" stroke="#0E7A66" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="41" cy="50" r="5" fill="#0c3a31"/><circle cx="59" cy="50" r="5" fill="#0c3a31"/>
+  <circle cx="43" cy="48" r="1.6" fill="#fff"/><circle cx="61" cy="48" r="1.6" fill="#fff"/>
+  <path d="M42 60 Q50 68 58 60" stroke="#0c3a31" stroke-width="3" fill="none" stroke-linecap="round"/>`;}
+['topSao','introSao','endSao'].forEach(id=>{const e=document.getElementById(id); if(e) e.innerHTML=saoSVG();});
+
+const SLIDES = [
+  {em:"📚", h:"AI đã \"đọc\" rất nhiều", t:"AI được học từ hàng triệu trang chữ: sách, báo, trang web. Nó ghi nhớ các mẫu câu thường đi với nhau."},
+  {em:"🔮", h:"AI đoán chữ tiếp theo", t:"Khi trả lời, AI đoán từ tiếp theo hợp lý nhất, rồi từ tiếp theo nữa... cho đến hết câu. Thử xem em có đoán giỏi như AI không!", demo:true},
+  {em:"🧩", h:"Vậy AI có \"hiểu\" không?", t:"AI ghép chữ theo mẫu rất giỏi, nhưng nó không hiểu nghĩa và không có trải nghiệm thật như em."},
+  {em:"⚠️", h:"Vì sao AI đôi khi sai?", t:"Vì AI đoán chữ \"nghe hợp lý\", chứ không tra cứu sự thật. Đôi khi câu nghe rất xuôi nhưng lại sai."},
+  {em:"✅", h:"Người dùng thông minh", t:"Hiểu cách AI hoạt động, em sẽ biết: dùng AI để gợi ý, nhưng luôn tự kiểm tra lại thông tin quan trọng."}
+];
+const DEMO = {q:"“Con mèo kêu …”", opts:[{t:"Meo meo",ok:true},{t:"Gâu gâu",ok:false},{t:"Ò ó o",ok:false}],
+  okfb:"Đúng! Em đoán được vì đã nghe nhiều lần. AI cũng vậy — nó đoán \"meo meo\" vì đã đọc cụm này rất nhiều.",
+  badfb:"Chưa hợp rồi! Mèo kêu \"meo meo\". Em đoán dựa trên điều đã biết — AI cũng đoán y như thế."};
+
+let idx=0;
+const $=id=>document.getElementById(id);
+function show(s){['introScreen','slideScreen','endScreen'].forEach(x=>$(x).classList.add('hidden'));$(s).classList.remove('hidden');}
+function start(){ idx=0; show('slideScreen'); render(); }
+function render(){
+  const s=SLIDES[idx], box=$('slide');
+  let html='<div class="em">'+s.em+'</div><h2>'+s.h+'</h2><p>'+s.t+'</p>';
+  if(s.demo){
+    html+='<div class="demo"><div class="q">'+DEMO.q+'</div><div class="opts" id="demoOpts"></div><div class="fb" id="demoFb"></div></div>';
+  }
+  html+='<button class="listen" id="listenBtn">🔊 Nghe lại</button>';
+  box.innerHTML=html;
+  if(s.demo){
+    const wrap=$('demoOpts');
+    DEMO.opts.forEach(o=>{ const b=document.createElement('button'); b.className='opt'; b.textContent=o.t;
+      b.onclick=()=>{ [...wrap.children].forEach(x=>x.style.pointerEvents='none'); b.classList.add(o.ok?'ok':'bad');
+        const fb=o.ok?DEMO.okfb:DEMO.badfb; $('demoFb').textContent=fb; ttsSpeak(fb); };
+      wrap.appendChild(b); });
+  }
+  $('listenBtn').onclick=()=>ttsSpeak(s.h+'. '+s.t);
+  $('prevBtn').style.visibility = idx===0?'hidden':'visible';
+  $('nextBtn').textContent = idx===SLIDES.length-1?'Xong ✓':'Tiếp ▶';
+  const d=$('dots'); d.innerHTML=''; SLIDES.forEach((_,i)=>{const x=document.createElement('span');x.className='dot'+(i<idx?' done':(i===idx?' cur':''));d.appendChild(x);});
+  ttsSpeak(s.h+'. '+s.t);
+}
+function nextSlide(){ if(idx>=SLIDES.length-1){ endLesson(); } else { idx++; render(); } }
+function prevSlide(){ if(idx>0){ idx--; render(); } }
+function endLesson(){ show('endScreen'); ttsSpeak('Ghi nhớ nhé: AI đoán chữ từ những gì nó đã đọc, nên rất giỏi nhưng vẫn có thể sai.'); }
+
+let chosenVoice=null, viVoices=[];
+function scoreVoice(v){const n=(v.name||'').toLowerCase();let s=0;
+  if(/natural|neural/.test(n))s+=100; if(/online/.test(n))s+=60; if(/google/.test(n))s+=50;
+  if(/hoaimy|nam minh|namminh|linh|hoai my/.test(n))s+=40; if(v.localService===false)s+=20; return s;}
+function loadVoices(){if(!('speechSynthesis' in window))return;
+  viVoices=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith('vi'));
+  viVoices.sort((a,b)=>scoreVoice(b)-scoreVoice(a)); if(viVoices.length)chosenVoice=viVoices[0];}
+if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+function ttsSpeak(text){if(!('speechSynthesis' in window)||!text)return;
+  try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang='vi-VN'; if(chosenVoice)u.voice=chosenVoice; u.rate=.96; u.pitch=1.0; speechSynthesis.speak(u);}catch(e){}}
+
+$('startBtn').onclick=start;
+$('nextBtn').onclick=nextSlide;
+$('prevBtn').onclick=prevSlide;
+$('replayBtn').onclick=start;
+</script>
+</body>
+</html>

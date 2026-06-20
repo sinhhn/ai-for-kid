@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little AI Commander · Level 3 (Ngọn) · THCS</title>
+<style>
+  :root{--bg:#0F1B2A;--panel:#17263A;--card:#1E3148;--ink:#E8EEF5;--muted:#93A4B8;--cyan:#36C6E0;--amber:#FFB020;--green:#34D399;--line:#2A3D55;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Inter','Segoe UI',system-ui,sans-serif;background:radial-gradient(circle at 80% -10%,#1b3450 0,var(--bg) 55%);color:var(--ink);min-height:100vh;padding:24px 16px 44px;}
+  .wrap{max-width:1000px;margin:0 auto;}
+  .back{display:inline-block;color:var(--muted);text-decoration:none;font-weight:600;font-size:.88rem;margin-bottom:10px;}
+  .hero{text-align:center;margin-bottom:6px;}
+  .hero .logo{width:54px;height:54px;border-radius:14px;background:linear-gradient(135deg,var(--cyan),#2563eb);display:inline-flex;align-items:center;justify-content:center;font-size:1.7rem;}
+  .hero h1{font-size:1.8rem;font-weight:800;margin:8px 0 2px;letter-spacing:-.01em;}
+  .hero .sub{color:var(--muted);font-size:1rem;}
+  .tag{display:inline-block;background:rgba(54,198,224,.14);border:1px solid rgba(54,198,224,.35);color:var(--cyan);font-weight:700;border-radius:999px;padding:6px 18px;margin:12px 0 6px;font-size:.95rem;}
+  .hint{color:var(--muted);font-size:.88rem;margin-bottom:20px;text-align:center;}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:9px;position:relative;}
+  .card .num{position:absolute;top:12px;right:15px;font-size:1.9rem;font-weight:800;color:rgba(255,255,255,.06);}
+  .card .ttl{font-size:1.05rem;font-weight:800;line-height:1.25;padding-right:28px;}
+  .card .desc{font-size:.85rem;color:var(--muted);line-height:1.4;}
+  .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;}
+  .btns a,.btns span{text-decoration:none;text-align:center;border-radius:10px;padding:10px 6px;font-weight:700;font-size:.9rem;}
+  .b-learn{background:#24405e;color:#fff;border:1px solid var(--line);}
+  .b-play{background:var(--cyan);color:#04222b;}
+  .b-soon{background:#1a2a3d;color:#5d6b7c;border:1px solid var(--line);cursor:not-allowed;}
+  .foot{text-align:center;color:var(--muted);font-size:.82rem;margin-top:24px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../index.html">← Về trang chủ khóa học</a>
+  <div class="hero">
+    <div class="logo">🛰️</div>
+    <h1>Level 3 · Ngọn</h1>
+    <div class="sub">THCS · Lớp 6–9 · Ảo giác, thiên kiến, liêm chính học thuật</div>
+    <div class="tag">AI gợi ý – Bạn quyết định &amp; kiểm chứng</div>
+  </div>
+  <div class="hint">Bài có dấu ✦ là bài "đinh" đã làm. Các bài khác đang được phát triển tiếp.</div>
+  <div class="grid" id="grid"></div>
+  <div class="foot">Khung 12 buổi Level 3 — xem chi tiết trong KhungNoiDung_Level2_va_Level3.md</div>
+</div>
+<script>
+const BUOI=[
+ {n:1,t:"AI thực sự là gì?",d:"Mô hình đoán chữ theo xác suất, không 'suy nghĩ'",learn:null,play:null},
+ {n:2,t:"Dữ liệu huấn luyện",d:"Rác vào → rác ra; AI giỏi/dở tùy dữ liệu",learn:null,play:null},
+ {n:3,t:"Ảo giác AI (hallucination) ✦",d:"AI bịa nguồn, số liệu, tên — nghe rất thật",learn:null,play:"TroChoi_Buoi3_Bat_Loi_AI.html"},
+ {n:4,t:"Thiên kiến (bias)",d:"AI lặp lại định kiến trong dữ liệu",learn:null,play:null},
+ {n:5,t:"Prompt nâng cao",d:"Vai trò + ngữ cảnh + ràng buộc + ví dụ",learn:null,play:null},
+ {n:6,t:"Kiểm chứng chéo",d:"Đối chiếu ≥2 nguồn độc lập",learn:null,play:null},
+ {n:7,t:"Liêm chính học thuật",d:"Dùng AI đúng vs gian lận; trích dẫn AI",learn:null,play:null},
+ {n:8,t:"AI là bản nháp",d:"Tự viết trước → AI góp ý → mình hoàn thiện",learn:null,play:null},
+ {n:9,t:"An toàn số & lừa đảo",d:"Deepfake, phishing, thao túng",learn:null,play:null},
+ {n:10,t:"Dấu chân số",d:"Dữ liệu đưa cho AI/mạng có thể bị lưu",learn:null,play:null},
+ {n:11,t:"AI & nghề nghiệp tương lai",d:"Kỹ năng con người vẫn cần",learn:null,play:null},
+ {n:12,t:"Dự án tốt nghiệp",d:"Giải vấn đề thật: AI + kiểm chứng + trích dẫn",learn:null,play:null}
+];
+const grid=document.getElementById('grid');
+BUOI.forEach(b=>{
+  const c=document.createElement('div'); c.className='card';
+  const learn=b.learn?`<a class="b-learn" href="${b.learn}">📖 Học</a>`:`<span class="b-soon">📖 Sắp có</span>`;
+  const play=b.play?`<a class="b-play" href="${b.play}">🎮 Chơi</a>`:`<span class="b-soon">🎮 Sắp có</span>`;
+  c.innerHTML=`<div class="num">${b.n}</div><div class="ttl">Buổi ${b.n}: ${b.t}</div>`+
+    `<div class="desc">${b.d}</div><div class="btns">${learn}${play}</div>`;
+  grid.appendChild(c);
+});
+</script>
+</body>
+</html>

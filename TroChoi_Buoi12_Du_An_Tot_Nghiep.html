@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Little AI Commander · Buổi 12 · Dự án tốt nghiệp</title>
+<style>
+  :root{
+    --navy:#1F3A5F; --gold:#FFC53D; --sky:#DCEBFF; --cream:#FFF8E7;
+    --green:#3DBE5A; --blue:#4FA3E0; --ink:#22303F; --white:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:'Baloo 2','Comic Sans MS','Segoe UI',sans-serif;
+    background:radial-gradient(circle at 20% 10%,#2A4A73 0,var(--navy) 60%);
+    color:var(--ink);min-height:100%;display:flex;align-items:center;justify-content:center;
+    padding:16px;overflow-x:hidden;
+  }
+  .stage{
+    width:min(960px,100%);background:var(--cream);border-radius:32px;
+    box-shadow:0 24px 60px rgba(0,0,0,.35);padding:28px 26px 30px;position:relative;overflow:hidden;
+  }
+  .bubble{position:absolute;border-radius:50%;opacity:.5;pointer-events:none;}
+  .topbar{display:flex;align-items:center;gap:14px;margin-bottom:14px;position:relative;z-index:2;}
+  .sao{width:62px;height:62px;flex:0 0 auto;}
+  .titles h1{font-size:1.45rem;color:var(--navy);line-height:1.1;}
+  .titles p{font-size:.95rem;color:#5a6b7a;font-weight:600;}
+  .progress{margin-left:auto;text-align:right;}
+  .progress .stars{font-size:1.4rem;letter-spacing:1px;}
+  .progress small{display:block;color:#5a6b7a;font-weight:700;}
+
+  .screen{position:relative;z-index:2;}
+  .hidden{display:none!important;}
+
+  .intro{text-align:center;padding:14px 6px 4px;}
+  .intro .big-sao{width:110px;height:110px;margin:4px auto 8px;}
+  .intro h2{color:var(--navy);font-size:1.6rem;margin-bottom:8px;}
+  .intro .lead{font-size:1.08rem;color:var(--ink);max-width:620px;margin:0 auto 14px;font-weight:600;}
+  .nameinput{font-family:inherit;font-weight:800;font-size:1.05rem;border:2px solid #cfe0f5;border-radius:14px;
+    padding:12px 16px;text-align:center;color:var(--navy);max-width:300px;width:100%;margin:0 auto 16px;display:block;}
+  .pq{font-weight:900;color:var(--navy);margin-bottom:10px;}
+  .prods{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;max-width:540px;margin:0 auto 6px;}
+  .prod{border:none;border-radius:18px;padding:18px 8px 16px;cursor:pointer;background:var(--white);color:var(--navy);
+    font-family:inherit;font-weight:800;font-size:.98rem;box-shadow:0 6px 0 rgba(31,58,95,.12);
+    transition:transform .08s;display:flex;flex-direction:column;align-items:center;gap:8px;}
+  .prod .pem{font-size:2.2rem;}
+  .prod:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(31,58,95,.12);}
+  .prod:hover{outline:3px solid var(--gold);}
+
+  /* journey */
+  .step-card{background:var(--white);border-radius:24px;padding:26px 22px;text-align:center;
+    box-shadow:0 10px 0 rgba(31,58,95,.08);margin-bottom:14px;}
+  .step-emoji{font-size:3.6rem;line-height:1;margin-bottom:8px;}
+  .step-num{font-size:.85rem;font-weight:800;color:var(--gold);letter-spacing:1px;text-transform:uppercase;}
+  .step-title{font-size:1.5rem;color:var(--navy);font-weight:900;margin:4px 0;}
+  .step-desc{font-size:1.1rem;color:#48586a;font-weight:600;max-width:560px;margin:0 auto;line-height:1.4;}
+  .dot-row{display:flex;gap:8px;justify-content:center;margin:4px 0 14px;}
+  .pdot{width:16px;height:16px;border-radius:50%;background:#E2D9C2;}
+  .pdot.done{background:var(--green);} .pdot.cur{background:var(--gold);transform:scale(1.25);}
+  .done-btn{display:block;margin:0 auto;background:var(--green);color:var(--white);border:none;border-radius:999px;
+    padding:14px 34px;font-family:inherit;font-weight:800;font-size:1.1rem;cursor:pointer;}
+  .done-btn:active{transform:scale(.97);}
+
+  /* certificate */
+  .end{text-align:center;padding:8px 4px;}
+  .cert{background:linear-gradient(180deg,#FFFDF3,#FFF3D6);border:6px double var(--gold);border-radius:22px;
+    padding:22px 20px;max-width:600px;margin:0 auto;box-shadow:0 12px 0 rgba(31,58,95,.12);}
+  .cert .badge{font-size:3rem;}
+  .cert h2{color:var(--navy);font-size:1.5rem;margin:4px 0;}
+  .cert .who{font-size:1.7rem;font-weight:900;color:#C0612A;margin:8px 0;}
+  .cert .prodline{font-weight:800;color:var(--navy);margin-bottom:10px;}
+  .cert .skills{text-align:left;max-width:380px;margin:6px auto 0;font-weight:700;color:var(--ink);line-height:1.7;font-size:1rem;}
+  .mantra{background:var(--gold);color:var(--navy);font-weight:900;border-radius:20px;
+    padding:14px;font-size:1.25rem;margin:16px auto 8px;max-width:540px;line-height:1.3;}
+  .replay{background:var(--green);color:var(--white);border:none;border-radius:999px;padding:13px 30px;
+    font-family:inherit;font-weight:800;font-size:1.05rem;cursor:pointer;margin-top:4px;}
+  .voicebar{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 0 14px;font-weight:700;color:#5a6b7a;}
+  .voicebar select{font-family:inherit;font-weight:700;border:2px solid #cfe0f5;border-radius:12px;padding:8px 12px;
+    background:var(--white);color:var(--navy);font-size:.95rem;max-width:240px;}
+  .vtest{background:var(--sky);color:var(--navy);border:none;border-radius:12px;padding:8px 14px;font-family:inherit;font-weight:800;cursor:pointer;}
+  .teacher-note{margin-top:18px;font-size:.82rem;color:#5a6b7a;text-align:center;line-height:1.4;position:relative;z-index:2;}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:50;}
+  @media(max-width:560px){
+    .prods{grid-template-columns:repeat(3,1fr);} .prod{font-size:.82rem;padding:14px 4px;} .prod .pem{font-size:1.8rem;}
+    .step-title{font-size:1.3rem;} .titles h1{font-size:1.05rem;}
+  }
+</style>
+</head>
+<body>
+<canvas class="confetti" id="confetti"></canvas>
+<div class="stage" id="stage">
+  <span class="bubble" style="width:160px;height:160px;background:#FFE39B;top:-60px;right:-40px;"></span>
+  <span class="bubble" style="width:120px;height:120px;background:#BFE0FF;bottom:-50px;left:-30px;"></span>
+
+  <div class="topbar">
+    <svg class="sao" viewBox="0 0 100 100" id="topSao"></svg>
+    <div class="titles">
+      <h1>Dự án tốt nghiệp</h1>
+      <p>Buổi 12 · Little AI Commander · Cùng bạn Sao</p>
+    </div>
+    <div class="progress hidden" id="progress">
+      <div class="stars" id="starRow">·</div>
+      <small id="progText">Bước 1 / 6</small>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="screen intro" id="introScreen">
+    <svg class="big-sao" viewBox="0 0 100 100" id="introSao"></svg>
+    <h2>Hôm nay con là Người Chỉ Huy AI!</h2>
+    <p class="lead">Con sẽ làm một sản phẩm của riêng mình, đi qua 6 bước cùng bạn Sao. AI giúp con, nhưng con là người quyết định!</p>
+    <input class="nameinput" id="nameInput" type="text" maxlength="20" placeholder="✏️ Tên của con (không bắt buộc)">
+    <div class="pq">Con muốn làm sản phẩm gì?</div>
+    <div class="prods" id="prods">
+      <button class="prod" data-p="một câu chuyện"><span class="pem">📖</span>Câu chuyện</button>
+      <button class="prod" data-p="một bức tranh"><span class="pem">🎨</span>Bức tranh</button>
+      <button class="prod" data-p="một kế hoạch việc tốt"><span class="pem">🤝</span>Kế hoạch việc tốt</button>
+    </div>
+    <div class="voicebar" id="voicebar" style="margin-top:14px">
+      <label for="voicePick">🎙️ Giọng:</label>
+      <select id="voicePick"><option>Đang tìm giọng…</option></select>
+      <button class="vtest" id="voiceTest" type="button">Nghe thử</button>
+    </div>
+  </div>
+
+  <!-- JOURNEY -->
+  <div class="screen hidden" id="gameScreen">
+    <div class="step-card">
+      <div class="step-emoji" id="stepEmoji">💭</div>
+      <div class="step-num" id="stepNum">Bước 1</div>
+      <div class="step-title" id="stepTitle">Con tự nghĩ trước</div>
+      <div class="step-desc" id="stepDesc">...</div>
+    </div>
+    <div class="dot-row" id="dotRow"></div>
+    <button class="done-btn" id="doneBtn">✓ Con đã làm xong</button>
+  </div>
+
+  <!-- END / CERTIFICATE -->
+  <div class="screen hidden end" id="endScreen">
+    <div class="cert">
+      <div class="badge">🏅</div>
+      <h2>CHỨNG NHẬN<br>LITTLE AI COMMANDER</h2>
+      <div class="who" id="certName">Người Chỉ Huy Nhỏ</div>
+      <div class="prodline" id="certProd"></div>
+      <div class="skills">
+        ✅ Biết hỏi AI<br>
+        ✅ Biết kiểm tra AI<br>
+        ✅ Biết sửa &amp; tự quyết định<br>
+        ✅ Biết bảo vệ thông tin riêng tư<br>
+        ✅ Hiểu AI không có cảm xúc thật
+      </div>
+    </div>
+    <div class="mantra">“AI gợi ý –<br>Con quyết định.”</div>
+    <button class="replay" id="replayBtn">🔁 Làm dự án mới</button>
+  </div>
+
+  <div class="teacher-note">
+    💡 Mẹo cho cô: ở mỗi bước hãy hỏi bé câu tương ứng (Con nghĩ gì? AI giúp gì? Con kiểm tra ra sao? Con sửa gì? Vì sao chọn?). Tên bé chỉ hiển thị tại chỗ, không gửi đi đâu. AI gợi ý – Con quyết định.
+  </div>
+</div>
+
+<script>
+function saoSVG(){
+  return `
+  <defs><radialGradient id="g" cx="50%" cy="40%" r="60%">
+    <stop offset="0%" stop-color="#FFE07A"/><stop offset="100%" stop-color="#FFC53D"/></radialGradient></defs>
+  <path d="M50 6 L61 38 L95 38 L67 58 L78 92 L50 71 L22 92 L33 58 L5 38 L39 38 Z"
+    fill="url(#g)" stroke="#E8A800" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="41" cy="50" r="5" fill="#3a2b00"/><circle cx="59" cy="50" r="5" fill="#3a2b00"/>
+  <circle cx="43" cy="48" r="1.6" fill="#fff"/><circle cx="61" cy="48" r="1.6" fill="#fff"/>
+  <path d="M42 60 Q50 68 58 60" stroke="#3a2b00" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <circle cx="34" cy="58" r="3.5" fill="#FF9A8B" opacity=".6"/><circle cx="66" cy="58" r="3.5" fill="#FF9A8B" opacity=".6"/>`;
+}
+['topSao','introSao'].forEach(id=>{const e=document.getElementById(id); if(e) e.innerHTML=saoSVG();});
+
+const STEPS = [
+  {e:"💭", title:"Con tự nghĩ trước", desc:"Con nghĩ trong đầu: con muốn làm gì? Đừng vội hỏi AI nhé!"},
+  {e:"🤖", title:"Con hỏi AI", desc:"Con nhờ AI gợi ý thêm ý tưởng cho sản phẩm của con."},
+  {e:"🔍", title:"Con kiểm tra", desc:"Gợi ý của AI có đúng không? Có an toàn không? Có hợp ý con không?"},
+  {e:"✏️", title:"Con sửa", desc:"Con sửa lại theo ý của con. Con là người làm chủ sản phẩm."},
+  {e:"👑", title:"Con quyết định", desc:"Con chọn bản cuối cùng và nói được vì sao con chọn."},
+  {e:"🎤", title:"Con trình bày", desc:"Con kể lại: AI đã giúp gì, phần nào là con tự quyết định."}
+];
+let prod='', childName='', step=0;
+const $=id=>document.getElementById(id);
+function show(s){['introScreen','gameScreen','endScreen'].forEach(x=>$(x).classList.add('hidden'));$(s).classList.remove('hidden');}
+
+function startJourney(p){
+  prod=p; childName=($('nameInput').value||'').trim();
+  step=0; $('progress').classList.remove('hidden'); show('gameScreen'); render();
+}
+function render(){
+  const s=STEPS[step];
+  $('stepEmoji').textContent=s.e;
+  $('stepNum').textContent='Bước '+(step+1);
+  $('stepTitle').textContent=s.title;
+  $('stepDesc').textContent=s.desc;
+  $('progText').textContent='Bước '+(step+1)+' / '+STEPS.length;
+  $('starRow').textContent='⭐'.repeat(step)||'·';
+  const dr=$('dotRow'); dr.innerHTML='';
+  STEPS.forEach((_,i)=>{
+    const d=document.createElement('span'); d.className='pdot'+(i<step?' done':(i===step?' cur':''));
+    dr.appendChild(d);
+  });
+  ttsSpeak(s.title+'. '+s.desc);
+}
+function done(){
+  step++;
+  if(step>=STEPS.length){ endGame(); } else { render(); }
+}
+function endGame(){
+  show('endScreen');
+  const e=document.getElementById('endSao'); if(e) e.innerHTML=saoSVG();
+  $('certName').textContent = childName ? childName : 'Người Chỉ Huy Nhỏ';
+  $('certProd').textContent = 'Đã hoàn thành: '+prod;
+  confetti();
+  const who = childName || 'con';
+  ttsSpeak('Hoan hô '+who+'! Con đã trở thành Little AI Commander. AI gợi ý, con quyết định!');
+}
+
+let chosenVoice=null, viVoices=[];
+function scoreVoice(v){
+  const n=(v.name||'').toLowerCase(); let s=0;
+  if(/natural|neural/.test(n)) s+=100;
+  if(/online/.test(n)) s+=60;
+  if(/google/.test(n)) s+=50;
+  if(/hoaimy|nam minh|namminh|linh|hoai my/.test(n)) s+=40;
+  if(v.localService===false) s+=20;
+  return s;
+}
+function loadVoices(){
+  if(!('speechSynthesis' in window))return;
+  const all=speechSynthesis.getVoices();
+  viVoices=all.filter(v=>v.lang&&v.lang.toLowerCase().startsWith('vi'));
+  viVoices.sort((a,b)=>scoreVoice(b)-scoreVoice(a));
+  const sel=$('voicePick'); if(!sel)return;
+  if(viVoices.length){
+    sel.innerHTML=viVoices.map((v,i)=>`<option value="${i}">${v.name}</option>`).join('');
+    chosenVoice=viVoices[0];
+  }else{ sel.innerHTML='<option>Máy chưa có giọng tiếng Việt</option>'; }
+}
+if('speechSynthesis' in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+function ttsSpeak(text){
+  if(!('speechSynthesis' in window)||!text)return;
+  try{
+    speechSynthesis.cancel();
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang='vi-VN'; if(chosenVoice)u.voice=chosenVoice; u.rate=.92; u.pitch=1.05;
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+
+const cv=$('confetti'), cx=cv.getContext('2d'); let parts=[],raf=null;
+function resize(){cv.width=innerWidth;cv.height=innerHeight;} resize(); addEventListener('resize',resize);
+function confetti(){
+  const colors=['#FFC53D','#3DBE5A','#EB5757','#4FA3E0','#E25C8B'];
+  for(let i=0;i<120;i++)parts.push({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*9,vy:Math.random()*-9-3,
+    s:6+Math.random()*6,c:colors[i%colors.length],r:Math.random()*6,vr:(Math.random()-.5)*.4,life:80});
+  if(!raf)loop();
+}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height); let alive=false;
+  parts.forEach(p=>{if(p.life<=0)return;alive=true;p.vy+=.32;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.life--;
+    cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);cx.restore();});
+  if(alive){raf=requestAnimationFrame(loop);}else{raf=null;parts=[];cx.clearRect(0,0,cv.width,cv.height);}
+}
+
+[...document.getElementById('prods').children].forEach(b=>b.onclick=()=>startJourney(b.dataset.p));
+$('doneBtn').onclick=done;
+$('replayBtn').onclick=()=>{ show('introScreen'); $('progress').classList.add('hidden'); };
+$('voicePick').onchange=e=>{const i=+e.target.value; if(viVoices[i])chosenVoice=viVoices[i];};
+$('voiceTest').onclick=()=>ttsSpeak('Xin chào, mình là bạn Sao! Hôm nay con là Người Chỉ Huy AI nhé.');
+</script>
+</body>
+</html>
